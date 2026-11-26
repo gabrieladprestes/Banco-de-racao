@@ -70,4 +70,6 @@ export interface IAdminDoadorCadastro {
     cpfCnpj: string;
     telefone: string;
     endereco: string;
+    email?: string;
+    cep?: string;
 }

@@ -10,20 +10,32 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? ""
 // true quando há servidor configurado
 export const usarServidor = API_URL !== "";
 
-// GET no servidor. Se der erro (servidor fora do ar ou erro no banco), lança uma mensagem clara.
-export async function apiGet<T>(caminho: string): Promise<T> {
+// Faz a chamada e devolve o JSON da resposta. Se der erro (servidor fora do ar,
+// dado inválido ou erro no banco), lança a mensagem que o servidor mandou em { erro }.
+async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
     let resposta: Response;
     try {
-        resposta = await fetch(`${API_URL}${caminho}`, { cache: "no-store" });
+        resposta = await fetch(`${API_URL}${caminho}`, {
+            method: metodo,
+            cache: "no-store",
+            headers: corpo === undefined ? undefined : { "Content-Type": "application/json" },
+            body: corpo === undefined ? undefined : JSON.stringify(corpo),
+        });
     } catch {
         throw new Error(`Não foi possível conectar ao servidor (${API_URL}). Ele está rodando?`);
     }
     if (!resposta.ok) {
-        const corpo = await resposta.json().catch(() => null);
-        throw new Error(corpo?.erro ?? `O servidor respondeu com erro ${resposta.status}.`);
+        const json = await resposta.json().catch(() => null);
+        throw new Error(json?.erro ?? `O servidor respondeu com erro ${resposta.status}.`);
     }
     return resposta.json() as Promise<T>;
 }
+
+// GET (ler), POST (cadastrar), PUT (alterar) e DELETE (excluir)
+export const apiGet = <T>(caminho: string) => requisicao<T>("GET", caminho);
+export const apiPost = <T>(caminho: string, corpo: unknown) => requisicao<T>("POST", caminho, corpo);
+export const apiPut = <T>(caminho: string, corpo: unknown) => requisicao<T>("PUT", caminho, corpo);
+export const apiDelete = <T>(caminho: string) => requisicao<T>("DELETE", caminho);
 
 // Datas do SQL Server chegam como "2026-03-15T00:00:00.000Z": fica só "AAAA-MM-DD"
 export const dataDoBanco = (data: string | null) => (data ?? "").slice(0, 10);
