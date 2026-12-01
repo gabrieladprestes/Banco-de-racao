@@ -1,16 +1,26 @@
-.titulo{
-    font-size: 50px;
+/* Cabeçalho e cards centralizados com largura máxima (em vez de margens fixas),
+   assim o conteúdo se ajusta a notebooks e telas menores */
+
+.cabecalho {
+    max-width: 1100px;
+    margin: 20px auto 40px;
+    padding: 0 16px;
+}
+
+.titulo {
+    font-size: clamp(2rem, 4vw, 3.125rem);
     font-weight: 600;
     color: #348888;
 }
 
-.aviso{
+.aviso {
     color: #F24405;
     background-color: #FCEEE9;
     padding: 10px;
     margin: 10px 0;
 }
-.selerac{
+
+.selerac {
     display: flex;
     justify-content: space-evenly;
     color: #fff;
@@ -20,7 +30,7 @@
     width: 70%;
 }
 
-.selerac li{
+.selerac li {
     display: inline-block;
     justify-content: center;
     padding: 8px;
@@ -30,21 +40,12 @@
     cursor: pointer;
 }
 
-.selerac li:hover{
+.selerac li:hover {
     color: #ccc;
 }
 
-.linhabolhas{
-    display:block;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 80px;
-    margin-top: -20px;
-    margin-inline: 400px;
-}
-.cabecalho{
-    margin-inline:30px;
-    margin-right: 80px;
-    margin-top: 20px;
-    margin-bottom: 40px;
+.linhabolhas {
+    max-width: 900px;
+    margin: -20px auto 80px;
+    padding: 0 16px;
 }

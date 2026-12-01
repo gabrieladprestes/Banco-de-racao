@@ -1,8 +1,9 @@
 export interface IHistoryTableData {
     Id_agendamento: number;
-    Categoria: string;
-    Data_agendada: string;
-    Validade: string;
-    Lote: string;
-    Quantidade: string;
+    Id_lote_produto: number | null;
+    Categoria: string | null;
+    Data_agendada: string | null;
+    Validade: string | null;
+    Lote: string | null;
+    Quantidade: number | null;
 }

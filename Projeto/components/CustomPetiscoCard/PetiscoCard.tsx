@@ -15,7 +15,8 @@ export default function PetiscoCard({
   quant,
   disponivelRetirada = "5 kg",
   agendamentoDisponivel = true,
-  link = "../AgendarRetirada",
+  // ?tipo=petisco: a tela de agendamento já abre com "Petisco" selecionado
+  link = "../AgendarRetirada?tipo=petisco",
   textoBotao = "Agendar retirada de petiscos",
 }: PetiscoCardProps) {
   return (

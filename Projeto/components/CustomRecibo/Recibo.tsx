@@ -1,97 +1,101 @@
 import styles from "./Recibo.module.css";
+import { IReciboItem } from "@/interfaces/recibo.interface";
 
+// Campos que o banco ainda não guarda podem ficar vazios ("")
 type ReciboProps = {
-    tipodoacao: string;
+  tipodoacao: string;
   numero: string;
   nome: string;
   documento: string;
-  orgao: string;
-  rua: string;
-  cidade: string;
-  numeroEndereco: string;
-  cnpj: string;
-
-  codigoItem: string;
-  quantidade: string;
-  descricao: string;
-  lote: string;
+  orgao?: string;
+  rua?: string;
+  cidade?: string;
+  numeroEndereco?: string;
+  cnpj?: string;
+  itens: IReciboItem[];
   data: string;
-  hora: string;
+  hora?: string;
 };
 
 export default function Recibo({
-    tipodoacao,
+  tipodoacao,
   numero,
   nome,
   documento,
-  orgao,
-  rua,
-  cidade,
-  numeroEndereco,
-  cnpj,
-  codigoItem,
-  quantidade,
-  descricao,
-  lote,
+  orgao = "",
+  rua = "",
+  cidade = "",
+  numeroEndereco = "",
+  cnpj = "",
+  itens,
   data,
-  hora,
+  hora = "",
 }: ReciboProps) {
+  const dadosPessoa = [
+    { rotulo: "Nome", valor: nome },
+    { rotulo: "CPF/CNPJ", valor: documento },
+    { rotulo: "Órgão emissor", valor: orgao },
+    { rotulo: "Rua", valor: rua },
+    { rotulo: "Nº", valor: numeroEndereco },
+    { rotulo: "Cidade", valor: cidade },
+    { rotulo: "CNPJ", valor: cnpj },
+  ];
+
   return (
-    <main className={styles.content}>
+    <section className={styles.content}>
       <div className={styles.bloco_recibo}>
         <div className={styles.cabecalho_rec}>
           <h1>Recibo de {tipodoacao}</h1>
           <h6>Nº {numero}</h6>
         </div>
 
-        <div className={styles.recibo_meio}>
+        <dl className={styles.dados_pessoa}>
+          {dadosPessoa.map((campo) => (
+            <div key={campo.rotulo} className={styles.campo}>
+              <dt>{campo.rotulo}:</dt>
+              <dd>{campo.valor}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className={styles.tabela_scroll}>
           <table className={styles.recibo_tbl}>
             <thead>
               <tr>
-                <th colSpan={3}>Nome: {nome}</th>
-                <th colSpan={3}>CPF/CNPJ: {documento}</th>
-              </tr>
-              <tr>
-                <th>Orgão emissor: {orgao}</th>
-                <th colSpan={2}>Rua: {rua}</th>
-                <th>Cidade: {cidade}</th>
-                <th>Nº: {numeroEndereco}</th>
-                <th>CNPJ: {cnpj}</th>
+                <th>Código item</th>
+                <th>Quantidade</th>
+                <th>Descrição</th>
+                <th>Lote</th>
+                <th>Data</th>
+                <th>Hora</th>
               </tr>
             </thead>
 
             <tbody>
-              <tr>
-                <th>Código item:</th>
-                <th>Quantidade:</th>
-                <th>Descrição:</th>
-                <th>Lote:</th>
-                <th>Data:</th>
-                <th>Hora:</th>
-              </tr>
-
-              <tr>
-                <td>{codigoItem}</td>
-                <td>{quantidade}</td>
-                <td>{descricao}</td>
-                <td>{lote}</td>
-                <td>{data}</td>
-                <td>{hora}</td>
-              </tr>
+              {itens.map((item, index) => (
+                <tr key={`${item.codigoItem}-${item.lote}-${index}`}>
+                  <td>{item.codigoItem}</td>
+                  <td>{item.quantidade}</td>
+                  <td>{item.descricao}</td>
+                  <td>{item.lote}</td>
+                  <td>{data}</td>
+                  <td>{hora}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
+        </div>
 
-          <div className={styles.linha_botaorec}>
-            <button className={styles.button_recibo}>
-              Imprimir
-            </button>
+        <div className={styles.linha_botaorec}>
+          <button className={styles.button_recibo}>
+            Imprimir
+          </button>
 
-            <button className={styles.button_recibo}>
-              Exportar
-            </button>
-          </div>
+          <button className={styles.button_recibo}>
+            Exportar
+          </button>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

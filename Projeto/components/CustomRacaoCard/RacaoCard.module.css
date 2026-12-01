@@ -1,23 +1,15 @@
-
-:root {
-    --cor-verde-agua: #348888;
-    --cor-verde-agua-claro: #d5f1ef;
-    --cor-laranja: #FA7F08;
-    --cor-escuro: #2d2d2d;
-    --cor-cinza: #707070;
-    --cor-branco: #ffffff;
-}
+/* As cores vêm das variáveis do app/globals.css (--cor-verde-agua etc.) */
 
 /* Cartão principal */
 .racbolha {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 35px;
+    gap: clamp(20px, 3vw, 35px);
 
     background-color: var(--cor-branco);
-    padding: 75px;
-    margin: 25px;
+    padding: clamp(24px, 5vw, 75px);
+    margin: 25px 0;
 
     border-radius: 12px;
     box-shadow: 0px 0px 20px #2d2d2d20;
@@ -168,8 +160,8 @@
     .racbolha {
         flex-direction: column;
         gap: 20px;
-        padding: 45px;
-        margin: 15px;
+        padding: 24px;
+        margin: 15px 0;
     }
 
     .racicon {

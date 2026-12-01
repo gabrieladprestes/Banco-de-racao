@@ -9,9 +9,10 @@ import { CustomAgendarNumberInput } from "@/components/CustomAgendarNumberInput/
 import { CustomAgendarDateInput } from "@/components/CustomAgendarDateInput/CustomAgendarDateInput";
 import { CustomAgendarButton } from "@/components/CustomAgendarButton/CustomAgendarButton";
 import { IAgendarSelectInput } from "@/interfaces/agendarSelectInput.interface";
+import { SITE_API_URL } from "@/services/api";
 
 export default function AgendarDoacao() {
-    const url: string = "http://localhost:3010";
+    const url: string = SITE_API_URL;
 
     const dadosIniciais = {
         tipoProduto: "",

@@ -4,6 +4,7 @@
 }
 
 .filter_btn {
+    position: relative;
     border: none;
     background: none;
     margin-right: 18px;
@@ -12,6 +13,22 @@
 .filter_btn span {
     font-size: 32px;
     color: #348888;
+}
+
+/* Número de filtros aplicados */
+.filter_btn .badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background-color: #FA7F08;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
 }
 
 .borrao {
@@ -29,27 +46,37 @@
 
 .container_filtro {
     background-color: #fff;
-    width: 40vw;
-    height: auto;
+    width: min(560px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
     border-radius: 12px;
     padding: 20px;
 }
 
+.container_filtro h4 {
+    margin-bottom: 16px;
+}
+
 .campos {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 .side_fields {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    gap: 16px;
+    flex: 1 1 200px;
+    gap: 6px;
+}
+
+.side_fields label {
+    font-weight: 600;
+    margin-top: 6px;
 }
 
 .side_fields input, .side_fields select {
-    width: 70%;
+    width: 100%;
     border: solid 2px #348888;
     border-radius: 4px;
     padding: 6px;
@@ -60,6 +87,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 12px;
     margin-top: 18px;
 }
 
@@ -70,4 +98,13 @@
     border: none;
     border-radius: 12px;
     color: #fff;
+}
+
+.limpar_btn {
+    font-size: 18px;
+    background-color: #fff;
+    padding: 2px 16px;
+    border: 2px solid #348888;
+    border-radius: 12px;
+    color: #348888;
 }

@@ -32,13 +32,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <Link href="/" className={styles.linkMenu} onClick={onClose}>Página Inicial</Link>
             </li>
             <li className={styles.itemMenu}>
-              <Link href="/registro-pet-perdido" className={styles.linkMenu} onClick={onClose}>Perdi meu Pet</Link>
+              {/* Páginas de outros módulos ainda não existem aqui: por enquanto levam para a Home do banco */}
+              <Link href="/" className={styles.linkMenu} onClick={onClose}>Perdi meu Pet</Link>
             </li>
             <li className={styles.itemMenu}>
-              <Link href="/registro-pet-encontrado" className={styles.linkMenu} onClick={onClose}>Encontrei um Pet</Link>
+              <Link href="/" className={styles.linkMenu} onClick={onClose}>Encontrei um Pet</Link>
             </li>
             <li className={styles.itemMenu}>
-              <Link href="/mapa" className={styles.linkMenu} onClick={onClose}>Mapa</Link>
+              <Link href="/" className={styles.linkMenu} onClick={onClose}>Mapa</Link>
             </li>
           </ul>
         </div>
