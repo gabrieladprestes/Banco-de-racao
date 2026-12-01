@@ -222,7 +222,8 @@ app.post('/cadastrarPet', upload.single("foto"), async (req, res) => {
 
 // Rotas da área Admin (Projeto/app/(private)/Admin): ver Server/rotas/admin.js
 app.use('/admin', require('./rotas/admin.js'));
+app.use('/admin', require('./rotas/adminOperacoes.js'));
 
 app.listen(port, () => {
     console.log(`Servidor http://localhost:${port}`);
-}); 
+}); 

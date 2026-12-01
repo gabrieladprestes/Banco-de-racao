@@ -174,22 +174,24 @@ export async function excluirDoador(id: number): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Atendimento (só mocks por enquanto)
+// Atendimento
 // ---------------------------------------------------------------------------
 
-// Atendimento: busca por parte do nome ou do CPF/CNPJ (com ou sem pontuação).
-// Ainda nos mocks, como a busca de donatários: as doações agendadas também estão nos mocks.
+// Doadores cadastrados, sem o histórico
+export async function listarDoadoresCadastro(): Promise<IAdminDoadorCadastro[]> {
+    if (!usarServidor) return structuredClone(mockDoadores);
+    return (await listarDoadores()).map(d => ({
+        id: d.id, nome: d.nome, cpfCnpj: d.cpfCnpj, telefone: d.telefone, endereco: d.endereco, email: d.email, cep: d.cep,
+    }));
+}
+
+// Busca por parte do nome ou do CPF/CNPJ (com ou sem pontuação)
 export async function buscarDoadores(termo: string): Promise<IAdminDoadorCadastro[]> {
     const nome = termo.trim().toLowerCase();
     const documento = somenteDigitos(termo);
     if (!nome) return [];
-    return mockDoadores.filter(d =>
+    return (await listarDoadoresCadastro()).filter(d =>
         d.nome.toLowerCase().includes(nome) ||
         (documento.length > 0 && somenteDigitos(d.cpfCnpj).includes(documento))
     );
-}
-
-// Atendimento: doadores cadastrados para escolher na doação sem agendamento (mocks)
-export async function listarDoadoresCadastro(): Promise<IAdminDoadorCadastro[]> {
-    return structuredClone(mockDoadores);
 }

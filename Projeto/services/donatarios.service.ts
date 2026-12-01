@@ -24,8 +24,6 @@ import { apiDelete, apiGet, apiPost, apiPut, dataDoBanco, usarServidor } from ".
 //   DELETE /admin/animais/:id             exclui um animal
 //
 // Sem servidor, as mesmas funções alteram os mocks (em memória: o F5 volta ao original).
-// buscarDonatarios (Atendimento) ainda usa só os mocks, porque o Atendimento
-// depende de retiradas e cota, que ainda não estão no banco.
 
 // ---------------------------------------------------------------------------
 // Formato do banco <-> formato das telas
@@ -310,7 +308,7 @@ export async function excluirDonatario(id: number): Promise<number> {
 }
 
 // ---------------------------------------------------------------------------
-// Atendimento (só mocks por enquanto)
+// Atendimento
 // ---------------------------------------------------------------------------
 
 // Busca por parte do nome ou do CPF (com ou sem pontuação)
@@ -318,7 +316,7 @@ export async function buscarDonatarios(termo: string): Promise<IAdminDonatario[]
     const nome = termo.trim().toLowerCase();
     const cpf = somenteDigitos(termo);
     if (!nome) return [];
-    return mockDonatarios.filter(d =>
+    return (await listarDonatarios()).filter(d =>
         d.nome.toLowerCase().includes(nome) ||
         (cpf.length > 0 && somenteDigitos(d.cpf).includes(cpf))
     );

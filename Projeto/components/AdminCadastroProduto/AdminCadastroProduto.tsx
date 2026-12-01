@@ -112,7 +112,7 @@ export const AdminCadastroProduto = () => {
             alterarForm({ tipo });
             return;
         }
-        const sugestao = sugerirCodigo(tipo);
+        const sugestao = sugerirCodigo(tipo, produtos);
         alterarForm({ tipo, codigo: !form.codigo || form.codigo === codigoSugerido ? sugestao : form.codigo });
         setCodigoSugerido(sugestao);
     }
