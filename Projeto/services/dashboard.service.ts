@@ -1,15 +1,8 @@
-import { mockEstoque } from "./mocks/estoque.mock";
-import { mockProdutos, produtoPorCodigo } from "./mocks/produtos.mock";
-import { mockSolicitacoesRetirada } from "./mocks/retiradas.mock";
-import { mockSolicitacoesDoacao } from "./mocks/doacoes.mock";
-import { donatarioPorId } from "./mocks/donatarios.mock";
-import { dadosDoador } from "./doacoes.service";
-import { disponivelProduto } from "./estoque.service";
+import { carregarDados, dadosDoadorDe, donatarioDe, nomeProdutoDe } from "./dados";
 import { dataRelativa, getTodayDate } from "../utils/dateUtils";
-import { statusValidade } from "../utils/estoqueUtils";
+import { disponivelParaLiberar, statusValidade } from "../utils/estoqueUtils";
 
-// Lê os mesmos mocks das outras telas, então reflete o que foi feito na sessão.
-// Quando a API existir, este resumo pode vir pronto de um endpoint só.
+// Lê os mesmos dados das outras telas (banco ou mocks), então reflete o que foi feito.
 
 export interface IAdminCompromisso {
     chave: string;
@@ -34,9 +27,9 @@ export interface IAdminResumoDashboard {
     agenda: IAdminCompromisso[];
 }
 
-const nomeProduto = (codigo: string) => produtoPorCodigo(codigo)?.nome ?? codigo;
-
 export async function buscarResumoDashboard(): Promise<IAdminResumoDashboard> {
+    const dados = await carregarDados();
+    const nomeProduto = (codigo: string) => nomeProdutoDe(dados, codigo);
     const hoje = getTodayDate();
     const daquiSeteDias = dataRelativa(7);
 
@@ -44,38 +37,38 @@ export async function buscarResumoDashboard(): Promise<IAdminResumoDashboard> {
     let disponivelKg = 0;
     let disponivelUn = 0;
     let produtosComSaldo = 0;
-    for (const produto of mockProdutos) {
-        const disponivel = disponivelProduto(produto.codigo);
+    for (const produto of dados.estoque) {
+        const disponivel = disponivelParaLiberar(produto.lotes);
         if (produto.unidade === "kg") disponivelKg += disponivel;
         else disponivelUn += disponivel;
         if (disponivel > 0) produtosComSaldo++;
     }
 
     // Validade dos lotes que ainda têm saldo
-    const lotes = mockEstoque.flatMap(e => e.lotes).filter(l => l.saldoEstoque > 0);
+    const lotes = dados.estoque.flatMap(e => e.lotes).filter(l => l.saldoEstoque > 0);
     const vencidos = lotes.filter(l => statusValidade(l.validade) === "vencido");
 
     // Agenda: retiradas e doações aprovadas, atrasadas ou dos próximos 7 dias
-    const retiradas: IAdminCompromisso[] = mockSolicitacoesRetirada
+    const retiradas: IAdminCompromisso[] = dados.solicitacoesRetirada
         .filter(s => s.status === "aprovado" && s.dataAgendada <= daquiSeteDias)
         .map(s => ({
             chave: `r-${s.id}`,
             data: s.dataAgendada,
             tipo: "Retirada",
             codigo: s.codigoAgendamento,
-            nome: donatarioPorId(s.donatarioId).nome,
+            nome: donatarioDe(dados, s.donatarioId).nome,
             itens: s.itens.map(i => `${nomeProduto(i.codigoProduto)} (${i.quantidade})`).join(", "),
             href: "/Admin/Atendimento?aba=retirada",
             atrasado: s.dataAgendada < hoje,
         }));
-    const doacoes: IAdminCompromisso[] = mockSolicitacoesDoacao
+    const doacoes: IAdminCompromisso[] = dados.solicitacoesDoacao
         .filter(s => s.status === "aprovado" && s.dataProposta <= daquiSeteDias)
         .map(s => ({
             chave: `d-${s.id}`,
             data: s.dataProposta,
             tipo: "Doação",
             codigo: s.codigoAgendamento,
-            nome: dadosDoador(s).nome,
+            nome: dadosDoadorDe(dados, s).nome,
             itens: `${nomeProduto(s.codigoProduto)} (${s.quantidade})`,
             href: "/Admin/Atendimento?aba=doacao",
             atrasado: s.dataProposta < hoje,
@@ -88,8 +81,8 @@ export async function buscarResumoDashboard(): Promise<IAdminResumoDashboard> {
         lotesVencendo: lotes.filter(l => statusValidade(l.validade) === "vencendo").length,
         lotesVencidosComSaldo: vencidos.length,
         saldoVencido: vencidos.reduce((acc, l) => acc + l.saldoEstoque, 0),
-        retiradasPendentes: mockSolicitacoesRetirada.filter(s => s.status === "pendente").length,
-        doacoesAReceber: mockSolicitacoesDoacao.filter(s => s.status === "aprovado").length,
+        retiradasPendentes: dados.solicitacoesRetirada.filter(s => s.status === "pendente").length,
+        doacoesAReceber: dados.solicitacoesDoacao.filter(s => s.status === "aprovado").length,
         agenda: [...retiradas, ...doacoes].sort((a, b) => a.data.localeCompare(b.data)),
     };
 }

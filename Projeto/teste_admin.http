@@ -1,0 +1,239 @@
+### ==========================================================================
+### Testes das rotas do Admin (extensão REST Client do VS Code: clique em "Send Request")
+### O servidor precisa estar rodando: npm run dev na pasta Server
+###
+### Os GET só leem. Os POST/PUT/DELETE GRAVAM no banco: troque os ids pelos do seu banco.
+### ==========================================================================
+
+@api = http://localhost:3010/admin
+
+
+### --------------------------------------------------------------------------
+### LEITURA
+### --------------------------------------------------------------------------
+
+### Donatários (com os animais)
+GET {{api}}/donatarios
+
+### Doadores (com o histórico de doações)
+GET {{api}}/doadores
+
+### Tudo do Admin: produtos, lotes e agendamentos (com itens e movimentações)
+GET {{api}}/dados
+
+
+### --------------------------------------------------------------------------
+### DONATÁRIOS E ANIMAIS
+### --------------------------------------------------------------------------
+
+### Cadastrar donatário com um pet
+POST {{api}}/donatarios
+Content-Type: application/json
+
+{
+    "nome": "Donatário de Teste",
+    "cpf": "111.222.333-44",
+    "cadUnico": "12345678901",
+    "dataNascimento": "1990-05-10",
+    "telefone": "(15) 99999-0000",
+    "email": "teste@teste.com",
+    "cep": "18110-000",
+    "animais": [
+        { "nome": "Bidu", "especie": "Canino", "porte": "Médio", "idade": "Adulto", "sexo": "M", "castrado": true, "vacinado": true }
+    ]
+}
+
+### Alterar donatário (troque o 11 pelo Id_usuario; o CPF não muda)
+PUT {{api}}/donatarios/11
+Content-Type: application/json
+
+{
+    "nome": "Donatário de Teste Editado",
+    "cadUnico": "12345678901",
+    "telefone": "(15) 98888-0000"
+}
+
+### Cadastrar mais um animal para o donatário
+POST {{api}}/donatarios/11/animais
+Content-Type: application/json
+
+{ "nome": "Mia", "especie": "Felino", "idade": "Filhote", "sexo": "F" }
+
+### Alterar animal (Id_animal)
+PUT {{api}}/animais/6
+Content-Type: application/json
+
+{ "nome": "Bidu", "especie": "Canino", "porte": "Grande" }
+
+### Excluir animal
+DELETE {{api}}/animais/6
+
+### Excluir donatário (bloqueado se tiver agendamento)
+DELETE {{api}}/donatarios/11
+
+### Erro esperado (400): CPF incompleto
+POST {{api}}/donatarios
+Content-Type: application/json
+
+{ "nome": "Teste", "cpf": "123", "cadUnico": "12345678901" }
+
+### Erro esperado (409): CPF que já existe
+POST {{api}}/donatarios
+Content-Type: application/json
+
+{ "nome": "Teste", "cpf": "617.517.719-38", "cadUnico": "12345678901" }
+
+
+### --------------------------------------------------------------------------
+### DOADORES
+### --------------------------------------------------------------------------
+
+### Cadastrar doador pessoa jurídica
+POST {{api}}/doadores
+Content-Type: application/json
+
+{ "tipoPessoa": "PJ", "documento": "12.345.678/0001-99", "nome": "Empresa de Teste Ltda", "telefone": "(15) 3333-0000" }
+
+### Cadastrar doador pessoa física
+POST {{api}}/doadores
+Content-Type: application/json
+
+{ "tipoPessoa": "PF", "documento": "555.666.777-88", "nome": "Doador de Teste" }
+
+### Alterar doador (Id_usuario)
+PUT {{api}}/doadores/12
+Content-Type: application/json
+
+{ "nome": "Empresa de Teste Editada Ltda", "email": "contato@teste.com" }
+
+### Excluir doador (bloqueado se tiver agendamento)
+DELETE {{api}}/doadores/12
+
+
+### --------------------------------------------------------------------------
+### PRODUTOS
+### --------------------------------------------------------------------------
+
+### Cadastrar produto
+POST {{api}}/produtos
+Content-Type: application/json
+
+{ "codigo": "P002", "nome": "Petisco Gato", "tipo": "Petisco", "unidade": "kg", "descricao": "Petisco para gatos" }
+
+### Alterar produto (Id_produto; o código não muda)
+PUT {{api}}/produtos/10
+Content-Type: application/json
+
+{ "nome": "Petisco Cachorro", "tipo": "Petisco", "unidade": "kg", "descricao": "Petisco salgado para cães" }
+
+### Desativar produto (some do recebimento, continua no estoque)
+PUT {{api}}/produtos/10/situacao
+Content-Type: application/json
+
+{ "ativo": false }
+
+### Reativar produto
+PUT {{api}}/produtos/10/situacao
+Content-Type: application/json
+
+{ "ativo": true }
+
+### Erro esperado (409): trocar a unidade de produto com saldo
+PUT {{api}}/produtos/10
+Content-Type: application/json
+
+{ "nome": "Petisco Cachorro", "tipo": "Petisco", "unidade": "un", "descricao": "" }
+
+
+### --------------------------------------------------------------------------
+### ESTOQUE
+### --------------------------------------------------------------------------
+
+### Descartar lote vencido (Id_lote_produto): saldo vai a zero e fica no histórico
+POST {{api}}/lotes/8/descarte
+Content-Type: application/json
+
+{ "responsavel": "Administrador" }
+
+
+### --------------------------------------------------------------------------
+### GERENCIAR AGENDAS (Id_agendamento)
+### --------------------------------------------------------------------------
+
+### Aprovar retirada: data e itens aprovados (reserva o estoque)
+PUT {{api}}/agendamentos/7/aprovar
+Content-Type: application/json
+
+{ "data": "2026-12-05", "itens": [{ "codigoProduto": "RC001", "quantidade": 6 }], "observacao": "" }
+
+### Aprovar doação: só a data de entrega
+PUT {{api}}/agendamentos/9/aprovar
+Content-Type: application/json
+
+{ "data": "2026-12-05", "observacao": "" }
+
+### Recusar (motivo obrigatório)
+PUT {{api}}/agendamentos/9/recusar
+Content-Type: application/json
+
+{ "motivo": "Produto fora do que o banco recebe" }
+
+### Reabrir (volta para pendente)
+PUT {{api}}/agendamentos/9/reabrir
+
+### Erro esperado (400): data no passado
+PUT {{api}}/agendamentos/7/aprovar
+Content-Type: application/json
+
+{ "data": "2020-01-01", "itens": [{ "codigoProduto": "RC001", "quantidade": 6 }] }
+
+
+### --------------------------------------------------------------------------
+### ATENDIMENTO
+### --------------------------------------------------------------------------
+
+### Receber doação agendada (aprovada): entrada nos lotes
+POST {{api}}/agendamentos/10/receber
+Content-Type: application/json
+
+{
+    "itens": [{ "codigoProduto": "VC001", "loteFabricante": "VRM-9100", "validade": "2027-06-30", "quantidade": 20 }],
+    "observacao": "",
+    "responsavel": "Administrador"
+}
+
+### Doação no balcão, sem agendamento, de doador cadastrado
+POST {{api}}/doacoes/balcao
+Content-Type: application/json
+
+{
+    "doadorId": 6,
+    "itens": [{ "codigoProduto": "RC001", "loteFabricante": "PD2409A", "validade": "2027-03-31", "quantidade": 5 }],
+    "responsavel": "Administrador"
+}
+
+### Doação no balcão de quem não tem cadastro
+POST {{api}}/doacoes/balcao
+Content-Type: application/json
+
+{
+    "naoCadastrado": { "nome": "Fulano da Silva", "documento": "123.456.789-09", "telefone": "(15) 97777-0000" },
+    "itens": [{ "codigoProduto": "RG001", "loteFabricante": "", "validade": "2027-02-28", "quantidade": 3 }],
+    "responsavel": "Administrador"
+}
+
+### Entregar retirada aprovada: baixa nos lotes (lote = código interno que aparece na tela, ex.: L006)
+POST {{api}}/agendamentos/7/entregar
+Content-Type: application/json
+
+{
+    "itens": [{ "codigoProduto": "RC001", "lotes": [{ "lote": "L007", "quantidade": 6 }] }],
+    "observacao": "",
+    "responsavel": "Administrador"
+}
+
+### Cancelar retirada aprovada (motivo obrigatório)
+PUT {{api}}/agendamentos/7/cancelar
+Content-Type: application/json
+
+{ "motivo": "Donatário não compareceu" }

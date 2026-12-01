@@ -7,17 +7,18 @@ import { doadorPorId } from "./mocks/doadores.mock";
 import { produtoPorCodigo } from "./mocks/produtos.mock";
 import { entradaEstoque } from "./estoque.service";
 import { usuarioLogado } from "./sessao";
+import { carregarDados, dadosDoadorDe, nomeProdutoDe, unidadeProdutoDe } from "./dados";
+import { apiPost, apiPut, usarServidor } from "./api";
 import { getTodayDate } from "../utils/dateUtils";
 import { documentoValido, formatarDocumento } from "../utils/textoUtils";
 
-// As funções abaixo leem e alteram os mocks (só na memória: voltam ao original com F5).
-// Quando a API existir, basta trocar o corpo por um fetch.
+// As consultas leem carregarDados() (banco ou mocks). As alterações, com o servidor configurado,
+// vão para Server/rotas/adminOperacoes.js; sem servidor, alteram os mocks (F5 volta ao original).
 
 const nomeProduto = (codigo: string) => produtoPorCodigo(codigo)?.nome ?? codigo;
-const unidadeProduto = (codigo: string) => produtoPorCodigo(codigo)?.unidade ?? "kg";
 
-// Nome, documento e telefone de quem doou: do cadastro ou o que foi anotado no balcão
-export function dadosDoador(s: IAdminSolicitacaoDoacao) {
+// Mocks: nome, documento e telefone de quem doou (do cadastro ou o que foi anotado no balcão)
+function dadosDoador(s: IAdminSolicitacaoDoacao) {
     if (s.doadorId !== undefined) return doadorPorId(s.doadorId);
     const d = s.doadorNaoCadastrado;
     return { nome: d?.nome ?? "Doador não identificado", cpfCnpj: d?.documento ?? "", telefone: d?.telefone ?? "" };
@@ -25,18 +26,19 @@ export function dadosDoador(s: IAdminSolicitacaoDoacao) {
 
 // Gerenciar Agendas: propostas pendentes, aprovadas e recusadas
 export async function buscarSolicitacoesDoacao(): Promise<IAdminAgendaDoacao[]> {
-    return mockSolicitacoesDoacao
+    const dados = await carregarDados();
+    return dados.solicitacoesDoacao
         .filter(s => s.status === "pendente" || s.status === "aprovado" || s.status === "recusado")
         .map(s => {
-            const d = dadosDoador(s);
+            const d = dadosDoadorDe(dados, s);
             return {
                 id: s.id,
                 doador: d.nome,
                 cpfCnpj: d.cpfCnpj,
                 telefone: d.telefone,
-                item: nomeProduto(s.codigoProduto),
+                item: nomeProdutoDe(dados, s.codigoProduto),
                 quantidade: s.quantidade,
-                unidade: unidadeProduto(s.codigoProduto),
+                unidade: unidadeProdutoDe(dados, s.codigoProduto),
                 dataProposta: s.dataProposta,
                 status: s.status as IAdminAgendaDoacao["status"],
                 codigoAgendamento: s.codigoAgendamento,
@@ -52,10 +54,11 @@ export async function buscarDoacoesConfirmadas(): Promise<IAdminAgendaDoacao[]> 
 
 // Atendimento (aba Doação): doações aprovadas aguardando o recebimento
 export async function buscarDoacoesAgendadas(): Promise<IAdminDoacaoAgendada[]> {
-    return mockSolicitacoesDoacao
+    const dados = await carregarDados();
+    return dados.solicitacoesDoacao
         .filter(s => s.status === "aprovado")
         .map(s => {
-            const d = dadosDoador(s);
+            const d = dadosDoadorDe(dados, s);
             return {
                 id: s.id,
                 codigoAgendamento: s.codigoAgendamento,
@@ -63,9 +66,9 @@ export async function buscarDoacoesAgendadas(): Promise<IAdminDoacaoAgendada[]> 
                 cpfCnpj: d.cpfCnpj,
                 telefone: d.telefone,
                 codigoProduto: s.codigoProduto,
-                item: nomeProduto(s.codigoProduto),
+                item: nomeProdutoDe(dados, s.codigoProduto),
                 quantidade: s.quantidade,
-                unidade: unidadeProduto(s.codigoProduto),
+                unidade: unidadeProdutoDe(dados, s.codigoProduto),
                 dataAgendada: s.dataProposta,
                 status: "agendado",
             };
@@ -74,7 +77,7 @@ export async function buscarDoacoesAgendadas(): Promise<IAdminDoacaoAgendada[]> 
 
 // Histórico: doações já recebidas
 export async function buscarHistoricoDoacoes(): Promise<IAdminHistoricoDoacao[]> {
-    return structuredClone(mockHistoricoDoacoes);
+    return structuredClone((await carregarDados()).historicoDoacoes);
 }
 
 function doacaoAprovada(id: number) {
@@ -92,6 +95,16 @@ function validarItens(itens: IAdminItemRecebido[]) {
         const nome = nomeProduto(item.codigoProduto);
         if (!item.validade) throw new Error(`Informe a validade de ${nome}.`);
         if (!(item.quantidade > 0)) throw new Error(`A quantidade de ${nome} deve ser maior que zero.`);
+    }
+}
+
+// Com servidor: confere o básico antes de enviar (o servidor confere tudo de novo)
+function validarItensServidor(itens: IAdminItemRecebido[]) {
+    if (itens.length === 0) throw new Error("Inclua ao menos um item no recebimento.");
+    for (const item of itens) {
+        if (!item.codigoProduto) throw new Error("Escolha o produto de todos os itens.");
+        if (!item.validade) throw new Error("Informe a validade de todos os itens.");
+        if (!(item.quantidade > 0)) throw new Error("As quantidades devem ser maiores que zero.");
     }
 }
 
@@ -133,6 +146,12 @@ function registrarNoHistorico(doacao: IAdminSolicitacaoDoacao, itensHistorico: R
 
 // Recebimento de doação agendada: confere os itens, dá entrada dos lotes no estoque e registra no histórico
 export async function confirmarRecebimento(id: number, itens: IAdminItemRecebido[], observacao: string) {
+    if (usarServidor) {
+        validarItensServidor(itens);
+        const r = await apiPost<{ lotes: { nome: string; lote: string; novo: boolean }[] }>(
+            `/admin/agendamentos/${id}/receber`, { itens, observacao, responsavel: usuarioLogado });
+        return r.lotes;
+    }
     const doacao = doacaoAprovada(id);
     validarItens(itens);
 
@@ -152,6 +171,15 @@ export type IDoadorDoBalcao = { doadorId: number } | { naoCadastrado: IAdminDoad
 // Doação sem agendamento (Atendimento): cria o agendamento na hora, já como recebido,
 // para o histórico e o banco funcionarem igual às doações agendadas.
 export async function registrarDoacaoSemAgendamento(doador: IDoadorDoBalcao, itens: IAdminItemRecebido[], observacao: string) {
+    if (usarServidor) {
+        if ("naoCadastrado" in doador) {
+            if (!doador.naoCadastrado.nome.trim()) throw new Error("Informe o nome de quem está doando.");
+            if (!documentoValido(doador.naoCadastrado.documento)) throw new Error("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.");
+        }
+        validarItensServidor(itens);
+        return apiPost<{ codigoAgendamento: string; lotes: { nome: string; lote: string; novo: boolean }[] }>(
+            "/admin/doacoes/balcao", { ...doador, itens, observacao, responsavel: usuarioLogado });
+    }
     let doadorDaDoacao: Pick<IAdminSolicitacaoDoacao, "doadorId" | "doadorNaoCadastrado">;
     if ("doadorId" in doador) {
         doadorPorId(doador.doadorId); // confere se existe
@@ -196,6 +224,11 @@ export async function registrarDoacaoSemAgendamento(doador: IDoadorDoBalcao, ite
 
 // Recebimento: recusa exige motivo
 export async function recusarRecebimento(id: number, motivo: string) {
+    if (usarServidor) {
+        if (!motivo.trim()) throw new Error("Informe o motivo da recusa no campo Observações.");
+        await apiPut(`/admin/agendamentos/${id}/recusar`, { motivo });
+        return;
+    }
     const doacao = doacaoAprovada(id);
     if (!motivo.trim()) throw new Error("Informe o motivo da recusa no campo Observações.");
     doacao.status = "recusado";
@@ -211,6 +244,11 @@ function proposta(id: number, statusEsperado: IAdminSolicitacaoDoacao["status"][
 }
 
 export async function aprovarDoacao(id: number, dataProposta: string, observacao: string) {
+    if (usarServidor) {
+        if (!dataProposta) throw new Error("Informe a data de entrega.");
+        await apiPut(`/admin/agendamentos/${id}/aprovar`, { data: dataProposta, observacao });
+        return;
+    }
     const s = proposta(id, ["pendente"]);
     if (!dataProposta) throw new Error("Informe a data de entrega.");
     if (dataProposta < getTodayDate()) throw new Error("A data de entrega não pode estar no passado.");
@@ -221,6 +259,11 @@ export async function aprovarDoacao(id: number, dataProposta: string, observacao
 
 // Recusa: exige motivo (fica registrado para auditoria)
 export async function recusarDoacao(id: number, motivo: string) {
+    if (usarServidor) {
+        if (!motivo.trim()) throw new Error("Informe o motivo da recusa.");
+        await apiPut(`/admin/agendamentos/${id}/recusar`, { motivo });
+        return;
+    }
     const s = proposta(id, ["pendente"]);
     if (!motivo.trim()) throw new Error("Informe o motivo da recusa.");
     s.status = "recusado";
@@ -228,6 +271,10 @@ export async function recusarDoacao(id: number, motivo: string) {
 }
 
 export async function reabrirDoacao(id: number) {
+    if (usarServidor) {
+        await apiPut(`/admin/agendamentos/${id}/reabrir`, {});
+        return;
+    }
     const s = proposta(id, ["aprovado", "recusado"]);
     s.status = "pendente";
 }

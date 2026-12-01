@@ -115,3 +115,15 @@ export function loteCorrespondente(lotes: IAdminEstoqueLote[], loteFabricante: s
 // Prefixo do lote interno por tipo de produto (mantém o padrão L001, M001, P001)
 const PREFIXO_POR_TIPO: Record<string, string> = { "Ração": "L", "Medicamento": "M", "Petisco": "P" };
 export const prefixoLote = (tipo: string) => PREFIXO_POR_TIPO[tipo] ?? "O";
+
+// Espalha o total reservado pelos lotes válidos, do que vence primeiro ao último
+// (a reserva vale para o produto; nos lotes ela só serve para mostrar onde está)
+export function distribuirReserva(lotes: IAdminEstoqueLote[], total: number) {
+    let falta = total;
+    const ordem = [...lotes].sort((a, b) => a.validade.localeCompare(b.validade));
+    for (const lote of ordem) {
+        const pode = statusValidade(lote.validade) === "vencido" ? 0 : Math.min(lote.saldoEstoque, falta);
+        lote.saldoReservado = pode;
+        falta -= pode;
+    }
+}
