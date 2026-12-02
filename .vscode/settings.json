@@ -1,0 +1,11 @@
+{
+    // Publicação da API no Azure Web App (extensão "Azure App Service" do VS Code):
+    // envia só a pasta Server, sem node_modules (o Azure roda o npm install),
+    // sem o .env (as variáveis ficam no portal) e sem as fotos locais
+    "appService.deploySubpath": "Server",
+    "appService.zipIgnorePattern": [
+        "node_modules{,/**}",
+        ".env",
+        "img{,/**}"
+    ]
+}

@@ -13,6 +13,17 @@ export const usarServidor = API_URL !== "";
 // Páginas do site (área pública): não têm mocks, então sem o .env.local usam o servidor local padrão
 export const SITE_API_URL = API_URL || "http://localhost:3010";
 
+// Chave da API (a mesma da variável API_KEY do Server), enviada no cabeçalho x-api-key:
+//
+//     NEXT_PUBLIC_API_KEY=...
+//
+// Sem ela, as chamadas só funcionam com um Server que também esteja sem API_KEY (desenvolvimento).
+const API_KEY = process.env.NEXT_PUBLIC_API_KEY ?? "";
+
+// Cabeçalhos de toda chamada à API (com a chave, quando houver) + os extras de cada chamada
+export const cabecalhosApi = (extras: Record<string, string> = {}): Record<string, string> =>
+    API_KEY ? { "x-api-key": API_KEY, ...extras } : extras;
+
 // Faz a chamada e devolve o JSON da resposta. Se der erro (servidor fora do ar,
 // dado inválido ou erro no banco), lança a mensagem que o servidor mandou em { erro }.
 async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
@@ -21,7 +32,7 @@ async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): 
         resposta = await fetch(`${API_URL}${caminho}`, {
             method: metodo,
             cache: "no-store",
-            headers: corpo === undefined ? undefined : { "Content-Type": "application/json" },
+            headers: cabecalhosApi(corpo === undefined ? {} : { "Content-Type": "application/json" }),
             body: corpo === undefined ? undefined : JSON.stringify(corpo),
         });
     } catch {

@@ -1,6 +1,6 @@
 import { IHistoryTableData } from "@/interfaces/historyTableData.interface";
 import { IHistoryFilter } from "@/interfaces/historyFilter.interface";
-import { dataDoBanco } from "@/services/api";
+import { cabecalhosApi, dataDoBanco } from "@/services/api";
 
 export const filtroVazio: IHistoryFilter = {
     categoria: "",
@@ -22,7 +22,7 @@ export const categoriasDoHistorico = (dados: IHistoryTableData[]) =>
 // assim a tabela não quebra quando o servidor está fora do ar ou responde com erro.
 export async function buscarHistorico(caminho: string, mensagemErro: string) {
     try {
-        const resp = await fetch(caminho, { cache: "no-store" });
+        const resp = await fetch(caminho, { cache: "no-store", headers: cabecalhosApi() });
         const data = await resp.json().catch(() => null);
 
         if (!resp.ok || !Array.isArray(data)) {

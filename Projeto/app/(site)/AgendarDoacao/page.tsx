@@ -9,7 +9,7 @@ import { CustomAgendarNumberInput } from "@/components/CustomAgendarNumberInput/
 import { CustomAgendarDateInput } from "@/components/CustomAgendarDateInput/CustomAgendarDateInput";
 import { CustomAgendarButton } from "@/components/CustomAgendarButton/CustomAgendarButton";
 import { IAgendarSelectInput } from "@/interfaces/agendarSelectInput.interface";
-import { SITE_API_URL } from "@/services/api";
+import { SITE_API_URL, cabecalhosApi } from "@/services/api";
 
 export default function AgendarDoacao() {
     const url: string = SITE_API_URL;
@@ -43,9 +43,7 @@ export default function AgendarDoacao() {
 
                             const response = await fetch(`${url}/agendarDoacao`, {
                                 method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json",
-                                },
+                                headers: cabecalhosApi({ "Content-Type": "application/json" }),
                                 body: JSON.stringify(body)
                             })
 
