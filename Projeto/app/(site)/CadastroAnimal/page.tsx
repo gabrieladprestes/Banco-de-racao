@@ -9,7 +9,7 @@ import { CustomRadioInput } from "@/components/CustomRadioInput/CustomRadioInput
 import { CustomRadioTextInput } from "@/components/CustomRadioTextInput/CustomRadioTextInput";
 import { useState } from "react";
 import { Formik, Form } from "formik";
-import { SITE_API_URL } from "@/services/api";
+import { SITE_API_URL, cabecalhosApi } from "@/services/api";
 
 export default function CadastroAnimal() {
   const url: string = SITE_API_URL;
@@ -77,8 +77,10 @@ export default function CadastroAnimal() {
                 formData.append("foto", arquivoFoto);
               }
 
+              // Sem Content-Type: o navegador monta o multipart/form-data sozinho
               const response = await fetch(`${url}/cadastrarPet`, {
                 method: "POST",
+                headers: cabecalhosApi(),
                 body: formData
               })
 

@@ -143,12 +143,10 @@ VALUES
 ('LT: 015/26 11:20', 5, '2026-05-12', 4),
 ('l.52-0326A', 10, '2026-08-04', 2);
 
--- Id_lote_produto e Quantidade ficam vazios no agendamento feito pelo site;
--- o atendente preenche o lote e a quantidade na tela de Admin.
--- Banco já criado? Rode: ALTER TABLE Lote_movimentacao ALTER COLUMN Id_lote_produto INT NULL;
+-- Cada linha é um lote que entrou ou saiu numa movimentação (gravada pelo Admin na entrega/recebimento)
 CREATE TABLE Lote_movimentacao(
 	Id_movimentacao INT NOT NULL,
-    Id_lote_produto INT NULL,
+    Id_lote_produto INT NOT NULL,
     Quantidade INT NULL,
     
     CONSTRAINT FK_IdMovimentacao FOREIGN KEY (Id_movimentacao) REFERENCES Movimentacao(Id_movimentacao),

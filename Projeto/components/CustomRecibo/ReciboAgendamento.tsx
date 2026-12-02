@@ -1,6 +1,6 @@
 import Recibo from "./Recibo";
 import styles from "./Recibo.module.css";
-import { SITE_API_URL, dataDoBanco } from "@/services/api";
+import { SITE_API_URL, cabecalhosApi, dataDoBanco } from "@/services/api";
 import { formatarData } from "@/utils/dateUtils";
 import { IReciboItem, IReciboServidor } from "@/interfaces/recibo.interface";
 
@@ -20,7 +20,7 @@ export default async function ReciboAgendamento({ id, tipo }: ReciboAgendamentoP
 
     if (id) {
         try {
-            const resp = await fetch(`${SITE_API_URL}/recibo/${encodeURIComponent(id)}?tipo=${tipo}`, { cache: "no-store" });
+            const resp = await fetch(`${SITE_API_URL}/recibo/${encodeURIComponent(id)}?tipo=${tipo}`, { cache: "no-store", headers: cabecalhosApi() });
             const data = await resp.json().catch(() => null);
 
             if (resp.ok && data) {
@@ -48,7 +48,10 @@ export default async function ReciboAgendamento({ id, tipo }: ReciboAgendamentoP
     }
 
     const itens: IReciboItem[] = recibo.Itens.map((item) => {
-        const produto = [item.Produto, item.Peso].filter(Boolean).join(" ");
+        // O Alteracoes_admin.sql já junta o peso ao nome ("Ração Média 5kg"): só acrescenta se ainda não estiver lá
+        const nome = item.Produto ?? "";
+        const pesoNoNome = item.Peso && nome.toLowerCase().includes(item.Peso.toLowerCase());
+        const produto = [nome, pesoNoNome ? null : item.Peso].filter(Boolean).join(" ");
         return {
             codigoItem: String(item.Id_produto),
             quantidade: item.Quantidade === null ? "" : String(item.Quantidade),

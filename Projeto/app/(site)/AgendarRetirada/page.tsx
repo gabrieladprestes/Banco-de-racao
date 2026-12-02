@@ -8,7 +8,7 @@ import { CustomAgendarSelectInput } from "@/components/CustomAgendarSelectInput/
 import { CustomAgendarDateInput } from "@/components/CustomAgendarDateInput/CustomAgendarDateInput"
 import { CustomAgendarButton } from "@/components/CustomAgendarButton/CustomAgendarButton"
 import { IAgendarSelectInput } from "@/interfaces/agendarSelectInput.interface"
-import { SITE_API_URL } from "@/services/api"
+import { SITE_API_URL, cabecalhosApi } from "@/services/api"
 import { use } from "react"
 
 export default function AgendarRetirada({
@@ -58,9 +58,7 @@ export default function AgendarRetirada({
 
                             const response = await fetch(`${url}/agendarRetirada`, {
                                 method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json"
-                                },
+                                headers: cabecalhosApi({ "Content-Type": "application/json" }),
                                 body: JSON.stringify(body)
                             })
 
