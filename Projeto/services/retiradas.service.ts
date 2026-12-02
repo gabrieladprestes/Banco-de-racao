@@ -4,45 +4,48 @@ import { IAdminHistoricoRetirada } from "../interfaces/adminHistoricoRetirada.in
 import { IAdminSaidaDoacao } from "../interfaces/adminSaidaDoacao.interface";
 import { IAdminItemEntregue, IAdminSolicitacaoItem, IAdminSolicitacaoRetirada } from "../interfaces/adminSolicitacao.interface";
 import { mockRetiradas, mockSolicitacoesRetirada } from "./mocks/retiradas.mock";
-import { donatarioPorId, mockDonatarios } from "./mocks/donatarios.mock";
+import { donatarioPorId } from "./mocks/donatarios.mock";
 import { produtoPorCodigo } from "./mocks/produtos.mock";
-import { mockEstoque } from "./mocks/estoque.mock";
 import { baixaEstoque, disponivelProduto, liberarReserva, reservarEstoque, validarSaida } from "./estoque.service";
 import { calcularCotas } from "./atendimento.service";
 import { usuarioLogado } from "./sessao";
+import { IDadosAdmin, carregarDados, donatarioDe, nomeProdutoDe, unidadeProdutoDe } from "./dados";
+import { apiPost, apiPut, usarServidor } from "./api";
 import { getTodayDate } from "../utils/dateUtils";
 
-// As funções abaixo leem e alteram os mocks (só na memória: voltam ao original com F5).
-// Quando a API existir, basta trocar o corpo por um fetch.
+// As consultas leem carregarDados() (banco ou mocks). As alterações, com o servidor configurado,
+// vão para Server/rotas/adminOperacoes.js; sem servidor, alteram os mocks (F5 volta ao original).
 
 const nomeProduto = (codigo: string) => produtoPorCodigo(codigo)?.nome ?? codigo;
-const unidadeProduto = (codigo: string) => produtoPorCodigo(codigo)?.unidade ?? "kg";
 const mesDe = (data: string) => data.slice(0, 7);
 
 // ---- Cota ----
 
 // Itens já aprovados (não entregues) do donatário no mês, sem contar um pedido específico
-function aprovadosNoMes(donatarioId: number, mes: string, excluirId?: number): IAdminSolicitacaoItem[] {
-    return mockSolicitacoesRetirada
+function aprovadosNoMes(dados: IDadosAdmin, donatarioId: number, mes: string, excluirId?: number): IAdminSolicitacaoItem[] {
+    return dados.solicitacoesRetirada
         .filter(s => s.status === "aprovado" && s.donatarioId === donatarioId && mesDe(s.dataAgendada) === mes && s.id !== excluirId)
         .flatMap(s => s.itens);
 }
 
-function cotasDoPedido(s: IAdminSolicitacaoRetirada) {
-    const d = donatarioPorId(s.donatarioId);
+function cotasDoPedido(dados: IDadosAdmin, s: IAdminSolicitacaoRetirada) {
+    const d = donatarioDe(dados, s.donatarioId);
     const mes = mesDe(s.dataAgendada);
-    const entregues = mockRetiradas.filter(r => r.cpf === d.cpf && mesDe(r.dataRetirada) === mes);
-    return calcularCotas(d.pets, entregues, aprovadosNoMes(d.id, mes, s.id), mockEstoque);
+    const entregues = dados.retiradas.filter(r => r.cpf === d.cpf && mesDe(r.dataRetirada) === mes);
+    return calcularCotas(d.pets, entregues, aprovadosNoMes(dados, d.id, mes, s.id), dados.estoque);
 }
 
 // ---- Consultas ----
 
 // Gerenciar Agendas: pedidos pendentes, aprovados e recusados, com a cota do donatário
 export async function buscarSolicitacoesRetirada(): Promise<IAdminAgenda[]> {
-    return mockSolicitacoesRetirada
+    const dados = await carregarDados();
+    const nomeProduto = (codigo: string) => nomeProdutoDe(dados, codigo);
+    const unidadeProduto = (codigo: string) => unidadeProdutoDe(dados, codigo);
+    return dados.solicitacoesRetirada
         .filter(s => s.status === "pendente" || s.status === "aprovado" || s.status === "recusado")
         .map(s => {
-            const d = donatarioPorId(s.donatarioId);
+            const d = donatarioDe(dados, s.donatarioId);
             return {
                 id: s.id,
                 codigoAgendamento: s.codigoAgendamento,
@@ -59,19 +62,20 @@ export async function buscarSolicitacoesRetirada(): Promise<IAdminAgenda[]> {
                 dataAgendada: s.dataAgendada,
                 status: s.status as IAdminAgenda["status"],
                 observacao: s.observacao,
-                cotas: cotasDoPedido(s),
+                cotas: cotasDoPedido(dados, s),
             };
         });
 }
 
 // Calendário: uma linha por item das retiradas aprovadas
 export async function buscarRetiradasAgendadas(): Promise<IAdminAgendamento[]> {
-    return mockSolicitacoesRetirada
+    const dados = await carregarDados();
+    return dados.solicitacoesRetirada
         .filter(s => s.status === "aprovado")
         .flatMap(s => s.itens.map((i, idx) => ({
             id: s.id * 100 + idx,
-            donatario: donatarioPorId(s.donatarioId).nome,
-            item: nomeProduto(i.codigoProduto),
+            donatario: donatarioDe(dados, s.donatarioId).nome,
+            item: nomeProdutoDe(dados, i.codigoProduto),
             quantidade: i.quantidade,
             data: s.dataAgendada,
             status: "Confirmado",
@@ -80,10 +84,13 @@ export async function buscarRetiradasAgendadas(): Promise<IAdminAgendamento[]> {
 
 // Atendimento (aba Retirada): retiradas aprovadas aguardando a entrega
 export async function buscarSaidasPendentes(): Promise<IAdminSaidaDoacao[]> {
-    return mockSolicitacoesRetirada
+    const dados = await carregarDados();
+    const nomeProduto = (codigo: string) => nomeProdutoDe(dados, codigo);
+    const unidadeProduto = (codigo: string) => unidadeProdutoDe(dados, codigo);
+    return dados.solicitacoesRetirada
         .filter(s => s.status === "aprovado")
         .map(s => {
-            const d = donatarioPorId(s.donatarioId);
+            const d = donatarioDe(dados, s.donatarioId);
             return {
                 id: s.id,
                 codigoAgendamento: s.codigoAgendamento,
@@ -105,19 +112,20 @@ export async function buscarSaidasPendentes(): Promise<IAdminSaidaDoacao[]> {
 
 // Histórico: retiradas já entregues
 export async function buscarHistoricoRetiradas(): Promise<IAdminHistoricoRetirada[]> {
-    return structuredClone(mockRetiradas);
+    return structuredClone((await carregarDados()).retiradas);
 }
 
 // Atendimento: retiradas entregues ao donatário no mês atual
 export async function buscarRetiradasDoMes(cpf: string): Promise<IAdminHistoricoRetirada[]> {
     const mes = mesDe(getTodayDate());
-    return structuredClone(mockRetiradas.filter(r => r.cpf === cpf && mesDe(r.dataRetirada) === mes));
+    return structuredClone((await carregarDados()).retiradas.filter(r => r.cpf === cpf && mesDe(r.dataRetirada) === mes));
 }
 
 // Atendimento: itens aprovados (ainda não entregues) para o donatário no mês atual
 export async function buscarAprovadosDoMes(cpf: string): Promise<IAdminSolicitacaoItem[]> {
-    const donatario = mockDonatarios.find(d => d.cpf === cpf);
-    return donatario ? structuredClone(aprovadosNoMes(donatario.id, mesDe(getTodayDate()))) : [];
+    const dados = await carregarDados();
+    const donatario = dados.donatarios.find(d => d.cpf === cpf);
+    return donatario ? structuredClone(aprovadosNoMes(dados, donatario.id, mesDe(getTodayDate()))) : [];
 }
 
 // ---- Gerenciar Agendas ----
@@ -131,6 +139,11 @@ function pedido(id: number, statusEsperado: IAdminSolicitacaoRetirada["status"][
 // Aprova: grava quantidades e data, e reserva no estoque.
 // Bloqueia se faltar estoque; acima da cota só avisa (a tela mostra), quem decide é o funcionário.
 export async function aprovarRetirada(id: number, itens: IAdminSolicitacaoItem[], dataAgendada: string, observacao: string) {
+    if (usarServidor) {
+        if (!dataAgendada) throw new Error("Informe a data de retirada.");
+        await apiPut(`/admin/agendamentos/${id}/aprovar`, { data: dataAgendada, itens, observacao });
+        return;
+    }
     const s = pedido(id, ["pendente"]);
     if (!dataAgendada) throw new Error("Informe a data de retirada.");
     if (dataAgendada < getTodayDate()) throw new Error("A data de retirada não pode estar no passado.");
@@ -153,6 +166,11 @@ export async function aprovarRetirada(id: number, itens: IAdminSolicitacaoItem[]
 
 // Recusa: exige motivo (fica registrado para auditoria)
 export async function recusarRetirada(id: number, motivo: string) {
+    if (usarServidor) {
+        if (!motivo.trim()) throw new Error("Informe o motivo da recusa.");
+        await apiPut(`/admin/agendamentos/${id}/recusar`, { motivo });
+        return;
+    }
     const s = pedido(id, ["pendente"]);
     if (!motivo.trim()) throw new Error("Informe o motivo da recusa.");
     s.status = "recusado";
@@ -161,6 +179,10 @@ export async function recusarRetirada(id: number, motivo: string) {
 
 // Reabre um pedido aprovado ou recusado. Se estava aprovado, devolve a reserva.
 export async function reabrirRetirada(id: number) {
+    if (usarServidor) {
+        await apiPut(`/admin/agendamentos/${id}/reabrir`, {});
+        return;
+    }
     const s = pedido(id, ["aprovado", "recusado"]);
     if (s.status === "aprovado") s.itens.forEach(i => liberarReserva(i.codigoProduto, i.quantidade));
     s.status = "pendente";
@@ -178,6 +200,11 @@ function retiradaAprovada(id: number) {
 
 // Confere as quantidades, dá baixa no estoque (usando a reserva desta retirada) e registra no histórico
 export async function confirmarEntrega(id: number, itens: IAdminItemEntregue[], observacao: string) {
+    if (usarServidor) {
+        if (!itens.some(i => i.lotes.length > 0)) throw new Error("Nenhuma quantidade para entregar. Para não entregar nada, use Cancelar Entrega.");
+        await apiPost(`/admin/agendamentos/${id}/entregar`, { itens, observacao, responsavel: usuarioLogado });
+        return;
+    }
     const retirada = retiradaAprovada(id);
     const reservaDe = (codigo: string) => retirada.itens.find(i => i.codigoProduto === codigo)?.quantidade ?? 0;
 
@@ -226,6 +253,11 @@ export async function confirmarEntrega(id: number, itens: IAdminItemEntregue[], 
 
 // Cancela: exige motivo e devolve a reserva
 export async function cancelarEntrega(id: number, motivo: string) {
+    if (usarServidor) {
+        if (!motivo.trim()) throw new Error("Informe o motivo do cancelamento no campo Observações.");
+        await apiPut(`/admin/agendamentos/${id}/cancelar`, { motivo });
+        return;
+    }
     const retirada = retiradaAprovada(id);
     if (!motivo.trim()) throw new Error("Informe o motivo do cancelamento no campo Observações.");
     retirada.itens.forEach(i => liberarReserva(i.codigoProduto, i.quantidade));

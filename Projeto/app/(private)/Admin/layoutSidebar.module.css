@@ -296,3 +296,29 @@
         z-index: 99;
     }
 }
+
+/* Faixa de erro ao carregar dados do servidor */
+.avisoErro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fdecea;
+    color: #b42318;
+    border: 1px solid #f5c2bd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.avisoErro span { flex: 1; }
+
+.avisoErro button {
+    background: white;
+    color: #b42318;
+    border: 1px solid #f5c2bd;
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}

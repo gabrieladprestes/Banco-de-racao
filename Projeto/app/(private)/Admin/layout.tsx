@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { EVENTO_ERRO_LEITURA } from "../../../services/api";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -158,6 +159,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
                 </header>
 
                 <main className={styles.content}>
+                    <AvisoErroLeitura />
                     {children}
                 </main>
 
@@ -166,5 +168,23 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
                 </footer>
             </div>
         </>
+    );
+}
+
+// Faixa no topo quando não dá para ler os dados do servidor (servidor desligado, banco fora do ar...)
+function AvisoErroLeitura() {
+    const [mensagem, setMensagem] = useState("");
+    useEffect(() => {
+        const ouvir = (e: Event) => setMensagem((e as CustomEvent<string>).detail);
+        window.addEventListener(EVENTO_ERRO_LEITURA, ouvir);
+        return () => window.removeEventListener(EVENTO_ERRO_LEITURA, ouvir);
+    }, []);
+    if (!mensagem) return null;
+    return (
+        <div className={styles.avisoErro} role="alert">
+            <span>Não foi possível carregar os dados: {mensagem}</span>
+            <button type="button" onClick={() => window.location.reload()}>Tentar de novo</button>
+            <button type="button" onClick={() => setMensagem("")} aria-label="Fechar aviso">×</button>
+        </div>
     );
 }

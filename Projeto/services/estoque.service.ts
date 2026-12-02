@@ -3,11 +3,16 @@ import { IAdminLoteEntregue } from "../interfaces/adminSolicitacao.interface";
 import { mockEstoque } from "./mocks/estoque.mock";
 import { mockSolicitacoesRetirada } from "./mocks/retiradas.mock";
 import { produtoPorCodigo } from "./mocks/produtos.mock";
-import { disponivelParaLiberar, loteCorrespondente, prefixoLote, statusValidade, totalReservado } from "../utils/estoqueUtils";
+import { disponivelParaLiberar, distribuirReserva, loteCorrespondente, prefixoLote, statusValidade, totalReservado } from "../utils/estoqueUtils";
 import { getTodayDate } from "../utils/dateUtils";
+import { somenteDigitos } from "../utils/textoUtils";
+import { carregarDados } from "./dados";
+import { apiPost, usarServidor } from "./api";
+import { usuarioLogado } from "./sessao";
 
-// As funções abaixo leem e alteram os mocks (só na memória: voltam ao original com F5).
-// Quando a API existir, basta trocar o corpo por um fetch.
+// buscarEstoque e descartarLote usam o banco quando o servidor está configurado (ver services/api.ts).
+// As demais funções deste arquivo são a regra de estoque dos mocks (só na memória: F5 volta ao original);
+// com o servidor, a mesma regra roda em Server/rotas/adminOperacoes.js.
 //
 // Reserva: quando uma retirada é aprovada, a quantidade fica reservada para ela.
 // A reserva vale para o produto; nos lotes ela é distribuída sempre a partir do que
@@ -16,7 +21,7 @@ import { getTodayDate } from "../utils/dateUtils";
 
 export async function buscarEstoque(): Promise<IAdminEstoque[]> {
     // Devolve uma cópia, para a tela não alterar os dados sem passar pelo service
-    return structuredClone(mockEstoque);
+    return structuredClone((await carregarDados()).estoque);
 }
 
 // ---- Uso interno dos services de doações e retiradas ----
@@ -37,20 +42,17 @@ export function incluirNoEstoque(codigoProduto: string) {
     itemDoEstoque(codigoProduto);
 }
 
-// Espalha o total reservado pelos lotes válidos, do que vence primeiro ao último
 function redistribuirReserva(item: IAdminEstoque, total: number) {
-    let falta = total;
-    const ordem = [...item.lotes].sort((a, b) => a.validade.localeCompare(b.validade));
-    for (const lote of ordem) {
-        const pode = statusValidade(lote.validade) === "vencido" ? 0 : Math.min(lote.saldoEstoque, falta);
-        lote.saldoReservado = pode;
-        falta -= pode;
-    }
+    distribuirReserva(item.lotes, total);
 }
 
 // Descarte de lote vencido: zera o saldo e marca a data. O lote continua na lista
 // (com o banco, o descarte deve virar uma movimentação, para o histórico do lote ficar guardado).
 export async function descartarLote(codigoProduto: string, loteInterno: string) {
+    if (usarServidor) {
+        const r = await apiPost<{ quantidade: number }>(`/admin/lotes/${Number(somenteDigitos(loteInterno))}/descarte`, { responsavel: usuarioLogado });
+        return r.quantidade;
+    }
     const item = mockEstoque.find(e => e.codigo === codigoProduto);
     const lote = item?.lotes.find(l => l.lote === loteInterno);
     if (!item || !lote) throw new Error(`Lote ${loteInterno} não encontrado.`);
