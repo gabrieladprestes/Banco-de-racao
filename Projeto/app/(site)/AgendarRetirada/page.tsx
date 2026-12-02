@@ -62,14 +62,14 @@ export default function AgendarRetirada({
                                 body: JSON.stringify(body)
                             })
 
-                            console.log(body)
-
-                            const data = await response.json();
+                            const data = await response.json().catch(() => null);
 
                             if (!response.ok) {
-                                throw new Error("Erro ao realizar o agendamento.");
+                                // Mostra o motivo que o servidor mandou (ex.: "Selecione o tipo de produto.")
+                                alert(data?.erro ?? "Erro ao realizar o agendamento.");
+                                return;
                             }
-                            if (data.MS == "OK"){
+                            if (data?.MS == "OK"){
                                 alert("Agendamento realizado com sucesso!");
                             }
                             resetForm();

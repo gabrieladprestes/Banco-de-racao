@@ -52,7 +52,8 @@ describe("dados de entrada", () => {
     test("dadosProduto confere tipo e unidade", () => {
         expect(r.dadosProduto({ nome: "Ração X", tipo: "Ração", unidade: "kg" })).toEqual({ nome: "Ração X", tipo: "Ração", unidade: "kg", descricao: null });
         expect(() => r.dadosProduto({ nome: "X", tipo: "Brinquedo", unidade: "kg" })).toThrow("Escolha o tipo: Ração, Medicamento, Petisco, Outros.");
-        expect(() => r.dadosProduto({ nome: "X", tipo: "Ração", unidade: "litro" })).toThrow("A unidade deve ser kg ou un.");
+        expect(() => r.dadosProduto({ nome: "X", tipo: "Ração", unidade: "litro" })).toThrow("A unidade deve ser kg, g ou un.");
+        expect(r.dadosProduto({ nome: "Petisco", tipo: "Petisco", unidade: "g" }).unidade).toBe("g");
     });
 });
 

@@ -1,0 +1,6 @@
+# Não enviar para a Vercel (as variáveis ficam no painel da Vercel)
+.env
+.env.local
+.env.*.local
+node_modules
+.next

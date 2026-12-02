@@ -40,7 +40,7 @@ const normalizar = (texto: string) => texto.trim().toLowerCase();
 function validar(dados: IAdminProdutoForm, idAtual?: number) {
     const nome = dados.nome.trim();
     if (!nome || !dados.tipo) throw new Error("Preencha nome e tipo.");
-    if (!["kg", "un"].includes(dados.unidade)) throw new Error("A unidade deve ser kg ou un.");
+    if (!["kg", "g", "un"].includes(dados.unidade)) throw new Error("A unidade deve ser kg, g ou un.");
     if (mockProdutos.some(p => p.id !== idAtual && normalizar(p.nome) === normalizar(nome) && p.tipo === dados.tipo)) {
         throw new Error(`Já existe "${nome}" no tipo ${dados.tipo}.`);
     }

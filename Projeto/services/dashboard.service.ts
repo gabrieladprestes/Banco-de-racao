@@ -40,9 +40,11 @@ export async function buscarResumoDashboard(): Promise<IAdminResumoDashboard> {
     for (const produto of dados.estoque) {
         const disponivel = disponivelParaLiberar(produto.lotes);
         if (produto.unidade === "kg") disponivelKg += disponivel;
+        else if (produto.unidade === "g") disponivelKg += disponivel / 1000; // petiscos (em gramas) entram no total em kg
         else disponivelUn += disponivel;
         if (disponivel > 0) produtosComSaldo++;
     }
+    disponivelKg = Math.round(disponivelKg * 10) / 10;
 
     // Validade dos lotes que ainda têm saldo
     const lotes = dados.estoque.flatMap(e => e.lotes).filter(l => l.saldoEstoque > 0);
