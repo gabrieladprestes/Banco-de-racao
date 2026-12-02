@@ -3,11 +3,22 @@ const { texto, opcao, simNao, cep, hoje } = require("./validacao");
 const { invalido } = require("./erros");
 
 const TIPOS_PRODUTO = ["Ração", "Medicamento", "Petisco", "Outros"];
-const UNIDADES = ["kg", "un"];
+const UNIDADES = ["kg", "g", "un"];   // quilos, gramas (petiscos) e unidades
 
-// Usuário fixo do site enquanto o módulo de cadastro/login (outro módulo do projeto) não estiver integrado
-const ID_USUARIO_FIXO = 1;
-const CPF_FIXO = "617.517.719-38";
+// Usuários fixos do site enquanto o módulo de cadastro/login (outro módulo do projeto) não estiver integrado.
+// Donatário e doador são pessoas diferentes: quem recebe ração não aparece como doador no Admin.
+const ID_DONATARIO_FIXO = 1;            // retiradas e cadastro de pet (Fernando Campos)
+const CPF_FIXO = "617.517.719-38";      // CPF do donatário fixo (dono dos pets cadastrados pelo site)
+const ID_DOADOR_FIXO = 7;               // doações (Mariane Gabriela Sophia Mendes)
+
+// Produto do estoque para cada opção dos formulários do site
+const PRODUTOS_DOACAO = { racao_cachorro: "RC001", racao_gato: "RG001", petisco: "PC001" };
+// Unidade de cada opção da doação (a mesma do cadastro do produto): ração em quilos, petisco em gramas
+const UNIDADES_DOACAO = { racao_cachorro: "kg", racao_gato: "kg", petisco: "g" };
+// Retirada de ração não grava item: o Admin sugere a cota pelos pets do donatário (cachorro/gato e porte).
+// Petisco grava o produto, com a quantidade inicial abaixo, em gramas (o atendente ajusta na aprovação).
+const PRODUTOS_RETIRADA = { racao: null, petisco: "PC001" };
+const QUANTIDADE_INICIAL_PETISCO = 1000;
 
 // O site antigo gravava 'Retirar': o Admin aceita os dois
 const ehRetirada = tipo => tipo === "Retirada" || tipo === "Retirar";
@@ -53,7 +64,7 @@ function dadosProduto(body) {
     const tipo = String(body.tipo ?? "").trim();
     if (!TIPOS_PRODUTO.includes(tipo)) throw invalido(`Escolha o tipo: ${TIPOS_PRODUTO.join(", ")}.`);
     const unidade = String(body.unidade ?? "").trim();
-    if (!UNIDADES.includes(unidade)) throw invalido("A unidade deve ser kg ou un.");
+    if (!UNIDADES.includes(unidade)) throw invalido("A unidade deve ser kg, g ou un.");
     return { nome, tipo, unidade, descricao: texto(body.descricao, "a descrição", 200) };
 }
 
@@ -61,7 +72,8 @@ function dadosProduto(body) {
 const castradoDoFormulario = castrado => (castrado === "1" ? 1 : castrado === "0" ? 0 : null);
 
 module.exports = {
-    TIPOS_PRODUTO, UNIDADES, ID_USUARIO_FIXO, CPF_FIXO, ehRetirada,
+    TIPOS_PRODUTO, UNIDADES, ID_DONATARIO_FIXO, ID_DOADOR_FIXO, CPF_FIXO, ehRetirada,
+    PRODUTOS_DOACAO, UNIDADES_DOACAO, PRODUTOS_RETIRADA, QUANTIDADE_INICIAL_PETISCO,
     PREFIXO_LOTE, loteInterno, idDoLoteInterno, codigoAgendamento, responsavel,
     dadosAnimal, dadosPessoa, dadosProduto, castradoDoFormulario,
 };

@@ -56,7 +56,7 @@ IF NOT EXISTS (SELECT 1 FROM Produto WHERE Codigo = 'AP001')
     VALUES ('Antipulgas', NULL, 'Medicamento', 'AP001', 'Medicamento', 'un', 'Antipulgas e carrapatos');
 IF NOT EXISTS (SELECT 1 FROM Produto WHERE Codigo = 'PC001')
     INSERT INTO Produto (Nome, Peso, Categoria, Codigo, Tipo, Unidade, Descricao)
-    VALUES ('Petisco Cachorro', NULL, 'Petisco', 'PC001', 'Petisco', 'kg', 'Petisco salgado para cães');
+    VALUES ('Petisco Cachorro', NULL, 'Petisco', 'PC001', 'Petisco', 'g', 'Petisco salgado para cães');
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_Produto_Codigo')
@@ -83,7 +83,7 @@ BEGIN
         ('RG001', 'WH2502',   8, 15),
         ('VC001', 'VRM-8812', 60, 150),
         ('AP001', 'AP-55102',  6, 10),
-        ('PC001', 'SN-2207',  15, 90)
+        ('PC001', 'SN-2207',  15000, 90)
     ) AS v (Codigo, Lote, Quantidade, Dias)
     JOIN Produto p ON p.Codigo = v.Codigo;
 END
@@ -200,6 +200,24 @@ BEGIN
     VALUES (DATEADD(DAY, 1, @hoje), 'Doacao', 8, 'aprovado', DATEADD(DAY, -2, @hoje));
     SET @id = SCOPE_IDENTITY();
     INSERT INTO Agendamento_item VALUES (@id, @vc, 20);
+END
+GO
+
+-- ---------------------------------------------------------------------------
+-- 8. Petisco em gramas (bancos criados quando o PC001 ainda era em kg)
+--    Converte o produto, o saldo dos lotes, os itens pedidos e as movimentações (x 1000).
+-- ---------------------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM Produto WHERE Codigo = 'PC001' AND Unidade = 'kg')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @pc INT = (SELECT Id_produto FROM Produto WHERE Codigo = 'PC001');
+    UPDATE Lote_produto SET Quantidade = Quantidade * 1000 WHERE Id_produto = @pc AND Quantidade IS NOT NULL;
+    UPDATE Agendamento_item SET Quantidade = Quantidade * 1000 WHERE Id_produto = @pc;
+    UPDATE lm SET Quantidade = lm.Quantidade * 1000
+    FROM Lote_movimentacao lm JOIN Lote_produto lp ON lp.Id_lote_produto = lm.Id_lote_produto
+    WHERE lp.Id_produto = @pc AND lm.Quantidade IS NOT NULL;
+    UPDATE Produto SET Unidade = 'g' WHERE Id_produto = @pc;
+    COMMIT TRANSACTION;
 END
 GO
 

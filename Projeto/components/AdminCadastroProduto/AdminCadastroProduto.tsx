@@ -311,6 +311,7 @@ export const AdminCadastroProduto = () => {
                                     onChange={e => alterarForm({ unidade: e.target.value })}
                                 >
                                     <option value="kg">kg (quilos)</option>
+                                    <option value="g">g (gramas)</option>
                                     <option value="un">un (unidades)</option>
                                 </select>
                                 {unidadeTravada && (

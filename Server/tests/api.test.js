@@ -97,11 +97,44 @@ describe("recibo", () => {
 });
 
 describe("agendamento pelo site", () => {
-    test("POST /agendarRetirada cria o agendamento do usuário fixo", async () => {
+    const produtos = { RC001: 6, RG001: 7, PC001: 10 };
+    beforeEach(() => {
         agendamentoModel.criar.mockResolvedValue(42);
-        const r = await request(app).post("/agendarRetirada").send({ dataAgendada: "2026-12-20" }).expect(201);
+        produtoModel.buscarPorCodigo.mockImplementation(async (req, codigo) => ({ Id_produto: produtos[codigo], Codigo: codigo }));
+    });
+
+    test("retirada de ração: donatário fixo (1), sem item (o Admin sugere a cota pelos pets)", async () => {
+        const r = await request(app).post("/agendarRetirada").send({ tipo: "racao", dataAgendada: "2999-12-20" }).expect(201);
         expect(r.body).toEqual({ MS: "OK", Id_agendamento: 42 });
-        expect(agendamentoModel.criar).toHaveBeenCalledWith(expect.any(Function), "2026-12-20", "Retirada", 1);
+        expect(agendamentoModel.criar).toHaveBeenCalledWith(expect.any(Function), "2999-12-20", "Retirada", 1);
+        expect(agendamentoModel.inserirItem).not.toHaveBeenCalled();
+    });
+
+    test("retirada de petisco: grava o produto PC001 com 1000 g", async () => {
+        await request(app).post("/agendarRetirada").send({ tipo: "petisco", dataAgendada: "2999-12-20" }).expect(201);
+        expect(agendamentoModel.inserirItem).toHaveBeenCalledWith(expect.any(Function), 42, 10, 1000);
+    });
+
+    test.each([["racao_cachorro", 6, "15"], ["racao_gato", 7, "15"], ["petisco", 10, "500"]])(
+        "doação de %s: doador fixo (7), com o produto e a quantidade", async (tipo, idProduto, quantidade) => {
+            await request(app).post("/agendarDoacao").send({ tipo, quantidade, dataAgendada: "2999-12-20" }).expect(201);
+            expect(agendamentoModel.criar).toHaveBeenCalledWith(expect.any(Function), "2999-12-20", "Doacao", 7);
+            expect(agendamentoModel.inserirItem).toHaveBeenCalledWith(expect.any(Function), 42, idProduto, Number(quantidade));
+        });
+
+    test.each([
+        ["sem tipo", { quantidade: 5, dataAgendada: "2999-12-20" }, "Selecione o tipo de produto."],
+        ["tipo de outro formulário", { tipo: "racao", quantidade: 5, dataAgendada: "2999-12-20" }, "Selecione o tipo de produto."],
+        ["ração sem quantidade", { tipo: "racao_gato", dataAgendada: "2999-12-20" }, "Informe a quantidade em quilos (número inteiro maior que zero)."],
+        ["ração com quilos quebrados", { tipo: "racao_cachorro", quantidade: "2.5", dataAgendada: "2999-12-20" }, "Informe a quantidade em quilos (número inteiro maior que zero)."],
+        ["petisco sem quantidade", { tipo: "petisco", dataAgendada: "2999-12-20" }, "Informe a quantidade em gramas (número inteiro maior que zero)."],
+        ["petisco com quantidade zero", { tipo: "petisco", quantidade: 0, dataAgendada: "2999-12-20" }, "Informe a quantidade em gramas (número inteiro maior que zero)."],
+        ["sem data", { tipo: "petisco", quantidade: 5 }, "Informe a data."],
+        ["data no passado", { tipo: "petisco", quantidade: 5, dataAgendada: "2000-01-01" }, "A data não pode estar no passado."],
+    ])("doação inválida (%s) dá 400 e não grava", async (caso, corpo, mensagem) => {
+        const r = await request(app).post("/agendarDoacao").send(corpo).expect(400);
+        expect(r.body.erro).toBe(mensagem);
+        expect(agendamentoModel.criar).not.toHaveBeenCalled();
     });
 });
 

@@ -85,10 +85,23 @@ module.exports = {
                     },
                 },
             },
-            AgendamentoSite: {
+            AgendamentoDoacao: {
                 type: "object",
-                required: ["dataAgendada"],
-                properties: { dataAgendada: { type: "string", format: "date", example: "2026-12-20" } },
+                required: ["tipo", "quantidade", "dataAgendada"],
+                properties: {
+                    tipo: { type: "string", enum: ["racao_cachorro", "racao_gato", "petisco"], description: "Vira o produto RC001, RG001 ou PC001" },
+                    quantidade: { type: "integer", example: 10, description: "Em kg" },
+                    dataAgendada: { type: "string", format: "date", example: "2026-12-20" },
+                },
+            },
+            AgendamentoRetirada: {
+                type: "object",
+                required: ["tipo", "dataAgendada"],
+                properties: {
+                    tipo: { type: "string", enum: ["racao", "petisco"], description: "Ração: o Admin sugere a cota pelos pets. Petisco: grava PC001 (1 kg, ajustável na aprovação)" },
+                    porte: { type: "string", enum: ["pequeno", "medio", "grande"] },
+                    dataAgendada: { type: "string", format: "date", example: "2026-12-20" },
+                },
             },
             CadastroPet: {
                 type: "object",
@@ -218,15 +231,15 @@ module.exports = {
         },
         "/agendarDoacao": {
             post: {
-                tags: ["Site"], summary: "Agenda uma doação (fica pendente para o Admin aprovar)",
-                requestBody: corpo(ref("AgendamentoSite")),
+                tags: ["Site"], summary: "Agenda uma doação do doador fixo (fica pendente para o Admin aprovar)",
+                requestBody: corpo(ref("AgendamentoDoacao")),
                 responses: comErros({ 201: ok("Agendado", { type: "object", properties: { MS: { type: "string", example: "OK" }, Id_agendamento: { type: "integer" } } }) }),
             },
         },
         "/agendarRetirada": {
             post: {
-                tags: ["Site"], summary: "Agenda uma retirada (fica pendente para o Admin aprovar)",
-                requestBody: corpo(ref("AgendamentoSite")),
+                tags: ["Site"], summary: "Agenda uma retirada do donatário fixo (fica pendente para o Admin aprovar)",
+                requestBody: corpo(ref("AgendamentoRetirada")),
                 responses: comErros({ 201: ok("Agendado", { type: "object", properties: { MS: { type: "string", example: "OK" }, Id_agendamento: { type: "integer" } } }) }),
             },
         },

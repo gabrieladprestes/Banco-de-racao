@@ -16,7 +16,7 @@ Módulo **Banco de Ração** do projeto Bem-Estar Animal de Votorantim. Ele rece
 
 | | |
 |---|---|
-| Aplicação (frontend) | _URL da Vercel_ |
+| Aplicação (frontend) | https://banco-de-racao.vercel.app |
 | API (backend) | https://bancoracao-api-bjh4d0atcze3fjgq.chilecentral-01.azurewebsites.net |
 | Documentação da API (Swagger) | https://bancoracao-api-bjh4d0atcze3fjgq.chilecentral-01.azurewebsites.net/api-docs |
 

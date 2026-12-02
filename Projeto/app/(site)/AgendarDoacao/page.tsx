@@ -20,9 +20,11 @@ export default function AgendarDoacao() {
         dataDoacao: ""
     }
 
+    // Cada opção corresponde a um produto do estoque (o Server faz a ligação: RC001, RG001, PC001)
     const tipoProdutoOptions: IAgendarSelectInput[] = [
-        { id: 1, value: "racao", text: "Ração "},
-        { id: 2, value: "petisco", text: "Petisco"}
+        { id: 1, value: "racao_cachorro", text: "Ração para cachorro"},
+        { id: 2, value: "racao_gato", text: "Ração para gato"},
+        { id: 3, value: "petisco", text: "Petisco"}
     ];
 
     return(
@@ -47,12 +49,14 @@ export default function AgendarDoacao() {
                                 body: JSON.stringify(body)
                             })
 
-                            const data = await response.json();
+                            const data = await response.json().catch(() => null);
 
                             if (!response.ok) {
-                                throw new Error("Erro ao realizar o agendamento.");
+                                // Mostra o motivo que o servidor mandou (ex.: "Informe a quantidade em kg...")
+                                alert(data?.erro ?? "Erro ao realizar o agendamento.");
+                                return;
                             }
-                            if (data.MS == "OK"){
+                            if (data?.MS == "OK"){
                                 alert("Agendamento realizado com sucesso!");
                             }
                             resetForm();
@@ -62,16 +66,23 @@ export default function AgendarDoacao() {
                         }
                     }}
                 >
-                    <CustomAgendarForm>
-                        <CustomAgendarSelectInput forId="tipo" label="Tipo de produto" name="tipoProduto" options={tipoProdutoOptions} />
+                    {({ values }) => (
+                        <CustomAgendarForm>
+                            <CustomAgendarSelectInput forId="tipo" label="Tipo de produto" name="tipoProduto" options={tipoProdutoOptions} />
 
-                        <CustomAgendarNumberInput forId="quantidade" label="Quantidade" name="quantidadeDoacao" placeholder="Digite aqui" />
-                        
-                        <CustomAgendarDateInput forId="data" label="Selecione um dia" name="dataDoacao" />
+                            {/* Ração é doada em quilos; petisco, em gramas (é assim que fica gravado no banco) */}
+                            <CustomAgendarNumberInput
+                                forId="quantidade"
+                                label={values.tipoProduto === "petisco" ? "Quantidade (gramas)" : "Quantidade (kg)"}
+                                name="quantidadeDoacao"
+                                placeholder={values.tipoProduto === "petisco" ? "Ex.: 500" : "Ex.: 10"}
+                            />
 
-                        <CustomAgendarButton title="Agendar Doação" />
-                        
-                    </CustomAgendarForm>
+                            <CustomAgendarDateInput forId="data" label="Selecione um dia" name="dataDoacao" />
+
+                            <CustomAgendarButton title="Agendar Doação" />
+                        </CustomAgendarForm>
+                    )}
                 </Formik>
                 <></>
             </CustomAgendarSection>
