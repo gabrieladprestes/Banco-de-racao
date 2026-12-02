@@ -8,20 +8,31 @@ import { CustomAgendarSelectInput } from "@/components/CustomAgendarSelectInput/
 import { CustomAgendarDateInput } from "@/components/CustomAgendarDateInput/CustomAgendarDateInput"
 import { CustomAgendarButton } from "@/components/CustomAgendarButton/CustomAgendarButton"
 import { IAgendarSelectInput } from "@/interfaces/agendarSelectInput.interface"
+import { SITE_API_URL } from "@/services/api"
+import { use } from "react"
 
-export default function AgendarRetirada() {
-    const url: string = "http://localhost:3010"
-
-    const dadosIniciais = {
-        tipoProduto: "",
-        portePet: "",
-        dataRetirada: ""
-    }
+export default function AgendarRetirada({
+    searchParams,
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+    const url: string = SITE_API_URL
 
     const tipoProdutoOptions: IAgendarSelectInput[] = [
         { id: 1, value: "racao", text: "Ração"},
         { id: 2, value: "petisco", text: "Petisco"}
     ];
+
+    // Tipo escolhido no Catálogo de Produtos (?tipo=racao ou ?tipo=petisco).
+    // Só aceita valores que existem no select; qualquer outro fica sem seleção.
+    const { tipo } = use(searchParams)
+    const tipoInicial = typeof tipo === "string" && tipoProdutoOptions.some((opcao) => opcao.value === tipo) ? tipo : ""
+
+    const dadosIniciais = {
+        tipoProduto: tipoInicial,
+        portePet: "",
+        dataRetirada: ""
+    }
 
     const portePetOptions: IAgendarSelectInput[] = [
         { id: 1,value: "pequeno",text: "Porte pequeno"},

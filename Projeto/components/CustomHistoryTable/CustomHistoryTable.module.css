@@ -17,10 +17,21 @@
     padding: 20px;
 }
 
+/* Em telas menores a tabela rola para o lado, sem alargar a página */
+.table_scroll {
+    overflow-x: auto;
+}
+
 .table {
     width: 100%;
+    min-width: 720px;
     border-collapse: collapse;
     background-color: white;
+}
+
+.table td.empty_row {
+    padding: 24px 10px;
+    color: #707070;
 }
 
 .table th, .table td {

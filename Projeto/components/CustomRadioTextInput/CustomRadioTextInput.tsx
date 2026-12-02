@@ -1,4 +1,3 @@
-import { useState } from "react";
 import styles from "./CustomRadioTextInput.module.css";
 import { Field, useFormikContext } from "formik"
 
@@ -10,13 +9,15 @@ interface CustomRadioTextInputProps {
     secondValue: string;
     secondLabel: string;
     placeholder: string;
+    maxLength?: number;
 }
 
+// Radio com um campo de texto que só fica habilitado quando a primeira opção está marcada.
+// O texto fica no campo "<name>_texto" do Formik (ex.: microchipado -> microchipado_texto).
 export const CustomRadioTextInput = (props: CustomRadioTextInputProps) => {
-    const { values, setFieldValue } = useFormikContext<any>();
+    const { values, setFieldValue } = useFormikContext<Record<string, string>>();
     const isFirstSelected = values[props.name] === props.firstValue;
-    // const [firstSelected, setFirstSelected] = useState(false);
-    // const [inputValue, setInputValue] = useState("");
+    const campoTexto = `${props.name}_texto`;
 
     return(
         <div>
@@ -28,11 +29,19 @@ export const CustomRadioTextInput = (props: CustomRadioTextInputProps) => {
             </label>
 
             <label className={styles.radio_label} >
-                <Field type="radio" name={props.name} value={props.secondValue} onChange={() => {setFieldValue(props.name, props.secondValue); setFieldValue(`${props.name}_texto`, "");}} />
+                <Field type="radio" name={props.name} value={props.secondValue} onChange={() => {setFieldValue(props.name, props.secondValue); setFieldValue(campoTexto, "");}} />
                 <span className={styles.styled_radio} ></span>
                 {props.secondLabel}
             </label>
-            {/* <input className={isFirstSelected ? styles.text_input : styles.disabled_text_input} type="text" placeholder={isFirstSelected ? props.placeholder : ""} disabled={!isFirstSelected} /> */}
+
+            <Field
+                type="text"
+                name={campoTexto}
+                className={isFirstSelected ? styles.text_input : styles.disabled_text_input}
+                placeholder={isFirstSelected ? props.placeholder : ""}
+                disabled={!isFirstSelected}
+                maxLength={props.maxLength}
+            />
         </div>
     )
 }

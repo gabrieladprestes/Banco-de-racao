@@ -10,6 +10,9 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? ""
 // true quando há servidor configurado
 export const usarServidor = API_URL !== "";
 
+// Páginas do site (área pública): não têm mocks, então sem o .env.local usam o servidor local padrão
+export const SITE_API_URL = API_URL || "http://localhost:3010";
+
 // Faz a chamada e devolve o JSON da resposta. Se der erro (servidor fora do ar,
 // dado inválido ou erro no banco), lança a mensagem que o servidor mandou em { erro }.
 async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {

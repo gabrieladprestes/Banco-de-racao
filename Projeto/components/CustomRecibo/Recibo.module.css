@@ -1,92 +1,131 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
-/* Variáveis de Cores */
-:root {
-    --cor-verde-agua: #348888;
-    --cor-verde-agua-claro: #d5f1ef;
-    --cor-laranja: #FA7F08;
-    --cor-escuro: #2d2d2d;
-    --cor-cinza: #707070;
-    --cor-branco: #ffffff;
-    --cor-vermelho: #F24405;
-    --cor-verde-petroleo: #348888; 
-    --cor-ciano-medio: #22BABB; 
-    --cor-ciano-claro:#9EF8EE; 
-    --cor-laranja-vibrante: lab(66.55% 40.45 72.21); 
-    --cor-laranja-avermelhado: #f24405;        
-    --bnt-laranja-vibrante-80: lab(66.55% 40.45 72.21 / 0.80); 
-}
+/* As cores vêm das variáveis do app/globals.css (--cor-verde-agua etc.)
+   e a fonte Outfit já é carregada no app/layout.tsx */
 
 .content {
     display: flex;
     justify-content: center;
-    align-items: center;
-    height: 80vh;
-    font-family: "Outfit", sans-serif;
+    padding: 32px 16px;
 }
 
 /* recibos */
 
-.bloco_recibo{
-    padding: 30px;
-    border:2px solid var(--cor-verde-agua);
+.bloco_recibo {
+    width: 100%;
+    max-width: 1000px;
+    padding: clamp(16px, 3vw, 30px);
+    border: 2px solid var(--cor-verde-agua);
     border-radius: 20px;
     box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.242);
-    width: 70%;
-    height: 70%;
+    background-color: var(--cor-branco);
 }
 
-.button_recibo{
-    background-color: #F24405;
+.cabecalho_rec {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.cabecalho_rec h1 {
+    font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+    margin: 0;
+}
+
+.cabecalho_rec h6 {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    margin: 0;
+}
+
+/* Dados da pessoa: as colunas se ajustam à largura da tela */
+.dados_pessoa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border: 2px solid var(--cor-verde-agua);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0 0 16px;
+}
+
+.campo {
+    display: flex;
+    gap: 6px;
+    padding: 8px 13px;
+    border: 1px solid var(--cor-verde-agua);
+    min-width: 0;
+}
+
+.campo dt {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.campo dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Em telas menores a tabela de itens rola para o lado, sem alargar a página */
+.tabela_scroll {
+    overflow-x: auto;
+    border: 2px solid var(--cor-verde-agua);
+    border-radius: 12px;
+}
+
+.recibo_tbl {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+}
+
+.recibo_tbl th,
+.recibo_tbl td {
+    padding: 8px 13px;
+    border: 1px solid var(--cor-verde-agua);
+}
+
+.recibo_tbl th {
+    text-align: left;
+    font-weight: 600;
+}
+
+.recibo_tbl td {
+    text-align: center;
+}
+
+.linha_botaorec {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.button_recibo {
+    background-color: var(--cor-vermelho);
     padding-inline: 12px;
     padding-block: 6px;
     font-size: 18px;
     color: white;
     border-radius: 10px;
     border: none;
-    margin: 10px;
-    margin-bottom: 20px;
     transition: background-color 0.2s ease;
 }
 
-.button_recibo:hover{
+.button_recibo:hover {
     background-color: #ba3504;
 }
 
-.recibo_tbl{
-    border: 2px solid var(--cor-verde-agua);
-    border-collapse: collapse;
-    border-radius: 20px;
-}
-.recibo_tbl tr th{
-    padding: 30px;
-    padding-block: 8px;
-    padding-left: 13px;
-    text-align: left;
-    border: 2px solid var(--cor-verde-agua);
-    border-collapse: collapse;
-    border-radius: 20px;
-}
-.recibo_tbl tr td{
+/* Recibo sem id, não encontrado ou servidor fora do ar */
+.mensagem {
     text-align: center;
-}
-.recibo_meio{
-    justify-self: center;
-    margin-top: 10px;
-}
-.linha_botao_rec{    
-    display: block;
-    flex-wrap: wrap;
-    text-align: right;
+    margin: 0;
 }
 
-.cabecalho_rec{
-   display: grid;
-   flex-wrap: wrap;
+.mensagem a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--cor-verde-agua);
+    font-weight: 600;
 }
-.cabecalho_rec h1{
-    font-size: 1.5rem;
-}
-.cabecalho_rec h6{
-    font-size: 1.2rem;
-}
-

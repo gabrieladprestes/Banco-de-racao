@@ -54,11 +54,12 @@ export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
                 <span>Menu</span>
               </button>
               <div className={styles.barraNav}>
-                <Link href="/adote" className={styles.linkNav}>Adote</Link>
-                <a href="../" className={styles.linkNav}>Banco de Ração</a>
-                <Link href="/educacao" className={styles.linkNav}>Educação</Link>
-                <Link href="/castracao" className={styles.linkNav}>Castração</Link>
-                <Link href="/menuAdm" className={styles.linkNav}>Entrar</Link>
+                {/* Páginas de outros módulos ainda não existem aqui: por enquanto levam para a Home do banco */}
+                <Link href="/" className={styles.linkNav}>Adote</Link>
+                <Link href="/" className={styles.linkNav}>Banco de Ração</Link>
+                <Link href="/" className={styles.linkNav}>Educação</Link>
+                <Link href="/" className={styles.linkNav}>Castração</Link>
+                <Link href="/" className={styles.linkNav}>Entrar</Link>
               </div>
             </div>
 

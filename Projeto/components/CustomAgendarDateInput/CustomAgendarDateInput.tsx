@@ -24,7 +24,7 @@ export const CustomAgendarDateInput = (props: CustomAgendarDateInputProps) => {
                 className={styles.input} 
             />
 
-            <ErrorMessage name={props.name} component="span " />
+            <ErrorMessage name={props.name} component="span" />
         </>
     )
 }

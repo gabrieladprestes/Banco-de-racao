@@ -9,23 +9,25 @@ import { CustomRadioInput } from "@/components/CustomRadioInput/CustomRadioInput
 import { CustomRadioTextInput } from "@/components/CustomRadioTextInput/CustomRadioTextInput";
 import { useState } from "react";
 import { Formik, Form } from "formik";
+import { SITE_API_URL } from "@/services/api";
 
 export default function CadastroAnimal() {
-  const url: string = "http://localhost:3010";
+  const url: string = SITE_API_URL;
 
   const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
   const [previewFoto, setPreviewFoto] = useState<string | null>(null);
-   
+
+  // Os "value" seguem o formato gravado no banco (tabela Animal)
   const idadeSelect: IPetSelectInput[] = [
-    { id: 1, value: "filhote", text: "Filhote"}, 
-    { id: 2, value: "adulto", text: "Adulto"}, 
-    { id: 3, value: "senior", text: "Senior"}
+    { id: 1, value: "Filhote", text: "Filhote"},
+    { id: 2, value: "Adulto", text: "Adulto"},
+    { id: 3, value: "Sênior", text: "Sênior"}
   ];
 
   const porteSelect: IPetSelectInput[] = [
-    { id: 1, value: "pequeno", text: "Pequeno"}, 
-    { id: 2, value: "medio", text: "Médio"}, 
-    { id: 3, value: "grande", text: "Grande"}
+    { id: 1, value: "Pequeno", text: "Pequeno"},
+    { id: 2, value: "Médio", text: "Médio"},
+    { id: 3, value: "Grande", text: "Grande"}
   ];
 
   const valoresIniciais = {
@@ -68,8 +70,8 @@ export default function CadastroAnimal() {
               formData.append("especie", values.especie);
               formData.append("sexo", values.sexo);
               formData.append("castrado", values.castrado);
-              formData.append("microchipado", values.microchipado);
-              formData.append("microchipado_detalhe", values.microchipado_texto);
+              // Só envia o número do microchip quando a opção "Sim" está marcada
+              formData.append("microchip", values.microchipado === "sim" ? values.microchipado_texto.trim() : "");
 
               if (arquivoFoto) {
                 formData.append("foto", arquivoFoto);
@@ -153,26 +155,26 @@ export default function CadastroAnimal() {
                 <CustomRadioInput 
                   title="Espécie" 
                   name="especie" 
-                  firstValue="felino" 
-                  firstLabel="Felino" 
-                  secondValue="canino" 
-                  secondLabel="Canino" 
+                  firstValue="Felino"
+                  firstLabel="Felino"
+                  secondValue="Canino"
+                  secondLabel="Canino"
                 />
-                <CustomRadioInput 
-                  title="Sexo" 
-                  name="sexo" 
-                  firstValue="macho" 
-                  firstLabel="Macho" 
-                  secondValue="femea" 
-                  secondLabel="Fêmea" 
+                <CustomRadioInput
+                  title="Sexo"
+                  name="sexo"
+                  firstValue="M"
+                  firstLabel="Macho"
+                  secondValue="F"
+                  secondLabel="Fêmea"
                 />
-                <CustomRadioInput 
-                  title="Castrado" 
-                  name="castrado" 
-                  firstValue="sim" 
-                  firstLabel="Sim" 
-                  secondValue="nao" 
-                  secondLabel="Não" 
+                <CustomRadioInput
+                  title="Castrado"
+                  name="castrado"
+                  firstValue="1"
+                  firstLabel="Sim"
+                  secondValue="0"
+                  secondLabel="Não"
                 />
                 <CustomRadioTextInput 
                   title="Microchipado" 
@@ -181,7 +183,8 @@ export default function CadastroAnimal() {
                   firstLabel="Sim" 
                   secondValue="nao" 
                   secondLabel="Não" 
-                  placeholder="Digite aqui" 
+                  placeholder="Nº do microchip"
+                  maxLength={19}
                 />
               </CustomRadioContainer>
 
