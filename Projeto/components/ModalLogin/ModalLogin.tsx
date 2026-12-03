@@ -1,7 +1,5 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/ModalLogin)
-// O login é responsabilidade do módulo de cadastro/login: a rota POST /login ainda não existe no nosso Server.
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -18,16 +16,12 @@ export function ModalLogin({ aberto, onFechar }: Props) {
     const [carregando, setCarregando] = useState(false)
     const [form, setForm] = useState({ email: '', senha: '' })
 
-    // Fecha com Esc, bloqueia scroll e esconde o botão VLibras durante o modal
     useEffect(() => {
         if (!aberto) return
         const onTecla = (e: KeyboardEvent) => { if (e.key === 'Escape') onFechar() }
         document.addEventListener('keydown', onTecla)
         document.body.style.overflow = 'hidden'
 
-        // VLibras v7 renderiza #vlibras-access dentro de um Shadow DOM com position:fixed,
-        // então manipular z-index do host não resolve — precisamos injetar um <style>
-        // diretamente dentro do shadow root para esconder o botão.
         const STYLE_ID = 'modal-login-vlibras-hide'
         const host = document.getElementById('vlibras-access-wrapper')
         const shadow = host?.shadowRoot
@@ -45,7 +39,6 @@ export function ModalLogin({ aberto, onFechar }: Props) {
         }
     }, [aberto, onFechar])
 
-    // Limpa o form ao fechar
     useEffect(() => {
         if (!aberto) {
             setForm({ email: '', senha: '' })

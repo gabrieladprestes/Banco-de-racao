@@ -16,12 +16,6 @@ import { listarDoadores } from "./doadores.service";
 import { distribuirReserva, prefixoLote } from "../utils/estoqueUtils";
 import { COTA_MENSAL_KG, PRODUTO_POR_ESPECIE } from "./atendimento.service";
 
-// Todos os dados que as telas do Admin usam, no mesmo formato dos mocks.
-//
-// Sem servidor: devolve os próprios mocks (as funções dos services alteram esses arrays).
-// Com servidor: lê GET /admin/dados, /admin/donatarios e /admin/doadores e monta o mesmo formato,
-// então as telas e as regras (cota, reserva, situação do estoque) funcionam igual nos dois casos.
-// As alterações com servidor vão para as rotas do banco (ver Server/rotas/adminOperacoes.js).
 
 export interface IDadosAdmin {
     produtos: IAdminProduto[];
@@ -32,13 +26,9 @@ export interface IDadosAdmin {
     historicoDoacoes: IAdminHistoricoDoacao[];
     donatarios: IAdminDonatario[];
     doadores: IAdminDoadorCadastro[];
-    // Nome/CPF/telefone de quem fez cada agendamento (para quem não está nas listas acima)
     pessoas: Map<number, { nome: string; cpfCnpj: string; telefone: string }>;
 }
 
-// ---------------------------------------------------------------------------
-// Formato que GET /admin/dados devolve (nomes do banco)
-// ---------------------------------------------------------------------------
 
 interface IProdutoBanco {
     Id_produto: number;
@@ -101,11 +91,9 @@ const STATUS_DOACAO: IAdminSolicitacaoDoacao["status"][] = ["pendente", "aprovad
 
 const ehRetirada = (tipo: string | null) => tipo === "Retirada" || tipo === "Retirar";
 
-// Lote interno mostrado nas telas: igual ao servidor (prefixo do tipo + id do lote)
 export const loteInternoDoBanco = (tipo: string, idLote: number) => `${prefixoLote(tipo)}${String(idLote).padStart(3, "0")}`;
 
 function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAdminDoadorCadastro[]): IDadosAdmin {
-    // Produtos
     const produtos: IAdminProduto[] = banco.produtos.map(p => ({
         id: p.Id_produto,
         codigo: p.Codigo ?? `PRD${p.Id_produto}`,
@@ -117,7 +105,6 @@ function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAd
     }));
     const produtoPorId = new Map(produtos.map(p => [p.id, p]));
 
-    // Estoque: produtos com os lotes
     const estoque: IAdminEstoque[] = produtos.map(p => ({
         id: p.id, codigo: p.codigo, nome: p.nome, tipo: p.tipo, unidade: p.unidade,
         lotes: banco.lotes
@@ -133,7 +120,6 @@ function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAd
     }));
     const lotePorId = new Map(banco.lotes.map(l => [l.Id_lote_produto, l]));
 
-    // Quem fez cada agendamento
     const pessoas: IDadosAdmin["pessoas"] = new Map();
     banco.agendamentos.forEach(a => {
         if (a.Id_usuario !== null && !pessoas.has(a.Id_usuario)) {
@@ -160,10 +146,8 @@ function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAd
         a.Itens.map(i => ({ codigoProduto: produtoPorId.get(i.Id_produto)?.codigo ?? "", quantidade: i.Quantidade }))
             .filter(i => i.codigoProduto);
 
-    // Retiradas
     const solicitacoesRetirada: IAdminSolicitacaoRetirada[] = [];
     const retiradas: IAdminHistoricoRetirada[] = [];
-    // Doações
     const solicitacoesDoacao: IAdminSolicitacaoDoacao[] = [];
     const historicoDoacoes: IAdminHistoricoDoacao[] = [];
 
@@ -173,7 +157,6 @@ function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAd
 
         if (ehRetirada(a.Tipo)) {
             let itens = itensPedidos(a);
-            // Pedido feito pelo site (sem itens): sugere a cota mensal dos pets do donatário
             if (itens.length === 0 && a.Status === "pendente") {
                 const pets = donatarios.find(d => d.id === a.Id_usuario)?.pets ?? [];
                 const cota = new Map<string, number>();
@@ -233,7 +216,6 @@ function montar(banco: IDadosBanco, donatarios: IAdminDonatario[], doadores: IAd
         }
     }
 
-    // Reserva = itens das retiradas aprovadas, espalhada pelos lotes que vencem primeiro
     const reservaPorProduto = new Map<string, number>();
     solicitacoesRetirada
         .filter(s => s.status === "aprovado")
@@ -269,9 +251,6 @@ export async function carregarDados(): Promise<IDadosAdmin> {
     return montar(banco, donatarios, cadastroDoadores);
 }
 
-// ---------------------------------------------------------------------------
-// Buscas nos dados carregados (sem quebrar a tela se faltar alguém)
-// ---------------------------------------------------------------------------
 
 export function produtoDe(dados: IDadosAdmin, codigo: string) {
     return dados.produtos.find(p => p.codigo === codigo);
@@ -294,7 +273,6 @@ export function doadorDe(dados: IDadosAdmin, id: number): IAdminDoadorCadastro {
     return { id, nome: p?.nome ?? "(doador não encontrado)", cpfCnpj: p?.cpfCnpj ?? "", telefone: p?.telefone ?? "", endereco: "" };
 }
 
-// Nome, documento e telefone de quem doou: do cadastro ou o que foi anotado no balcão
 export function dadosDoadorDe(dados: IDadosAdmin, s: IAdminSolicitacaoDoacao) {
     if (s.doadorId !== undefined) return doadorDe(dados, s.doadorId);
     const d = s.doadorNaoCadastrado;

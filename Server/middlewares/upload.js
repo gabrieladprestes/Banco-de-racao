@@ -1,6 +1,3 @@
-// Upload das fotos dos pets (multer)
-// Pasta das fotos: no PC, Server/img.
-// No Azure: a variável UPLOAD_DIR aponta para /home/data/img, que não é apagada ao publicar o código de novo.
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");

@@ -18,7 +18,7 @@ export default function HistoricoDoacoes() {
     const url: string = SITE_API_URL;
 
     useEffect(() => {
-        let ativo = true; // evita atualizar a tela se o usuário já saiu da página
+        let ativo = true;
 
         buscarHistorico(url + "/doacao", "Não foi possível carregar o histórico de doações.")
             .then((resultado) => {

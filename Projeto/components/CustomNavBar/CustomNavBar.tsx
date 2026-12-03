@@ -1,6 +1,5 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomNavBar)
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -30,17 +29,14 @@ export const CustomNavBar = ({
     const [hashAtual, setHashAtual] = useState('')
 
     const fecharMobil = () => { setMenuMobilAberto(false); setSubMobilAberto(null) }
-    // Só um item fica em destaque: com uma categoria aberta, só ela; com tudo fechado, a da página atual
     const nenhumAberto = subMobilAberto === null
 
-    // Fecha ao trocar de página
     useEffect(() => {
         setAberto(null)
         setMenuMobilAberto(false)
         setSubMobilAberto(null)
     }, [pathname])
 
-    // Mantém a âncora atual em dia (ao abrir a página e quando ela muda)
     useEffect(() => {
         const ler = () => setHashAtual(window.location.hash)
         ler()
@@ -48,7 +44,6 @@ export const CustomNavBar = ({
         return () => window.removeEventListener('hashchange', ler)
     }, [pathname])
 
-    // Fecha ao clicar fora ou apertar Esc
     useEffect(() => {
         const aoClicar = (e: MouseEvent) => {
             if (barraRef.current && !barraRef.current.contains(e.target as Node)) setAberto(null)
@@ -62,8 +57,6 @@ export const CustomNavBar = ({
         }
     }, [])
 
-    // Item "ativo" = o da página em que a pessoa está
-    // Ignora a âncora (#...) ao comparar: /pagina#secao conta como /pagina
     const semAncora = (href: string) => href.split('#')[0]
     const ehAtivo = (href?: string) => {
         if (!href || href.startsWith('#')) return false
@@ -72,7 +65,6 @@ export const CustomNavBar = ({
         return pathname === caminho || pathname.startsWith(caminho + '/')
     }
     const ancoraDe = (href: string) => (href.includes('#') ? '#' + href.split('#')[1] : '')
-    // Índice do subitem ativo: o que tem a âncora atual; senão, o primeiro da mesma página
     const indiceSubAtivo = (cat: MenuCategoria) => {
         const candidatos = (cat.itens ?? [])
             .map((item, i) => ({ item, i }))
@@ -90,12 +82,10 @@ export const CustomNavBar = ({
         <div className="container-fluid">
             <div className="d-flex align-items-center justify-content-between py-2 gap-3">
                 <div className="d-flex align-items-center gap-0 nav-esquerda">
-                    {/* Desktop: link direto para a home */}
                     <Link href={homeHref} className="btn btn-menu mob-btn-home" aria-label="Ir para a página inicial">
                         <span className="material-symbols-rounded">pets</span>
                         <span>Início</span>
                     </Link>
-                    {/* Mobile: abre o drawer */}
                     <button
                         type="button"
                         className="btn btn-menu mob-btn-trigger"
@@ -107,14 +97,12 @@ export const CustomNavBar = ({
                         <span className="material-symbols-rounded mob-hamburguer">menu</span>
                     </button>
 
-                    {/* NAVEGAÇÃO PRINCIPAL */}
                     <div className="barra-nav" ref={barraRef}>
                         {categorias.map((cat, i) => {
                             const estaAberto = aberto === i
                             const idMenu = `submenu-${i}`
                             const temSubmenu = !!cat.itens && cat.itens.length > 0
 
-                            // Sem submenu: link simples, igual aos demais itens da barra
                             if (!temSubmenu) {
                                 return (
                                     <Link
@@ -200,7 +188,6 @@ export const CustomNavBar = ({
         </div>
     </nav>
 
-    {/* ── MENU MOBILE DRAWER ── */}
     <div
         className={`mob-overlay${menuMobilAberto ? ' mob-overlay-ativo' : ''}`}
         onClick={fecharMobil}

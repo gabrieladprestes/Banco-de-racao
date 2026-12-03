@@ -32,7 +32,6 @@ interface IFiltro {
 const FILTRO_VAZIO: IFiltro = { busca: "", status: "", data: "" };
 const igual = (a: IFiltro, b: IFiltro) => JSON.stringify(a) === JSON.stringify(b);
 
-// A busca aceita nome, CPF/CNPJ (com ou sem pontuação) e código do agendamento
 function bateBusca(termo: string, nome: string, documento: string, codigo?: string) {
     const t = termo.trim().toLowerCase();
     if (!t) return true;
@@ -42,7 +41,6 @@ function bateBusca(termo: string, nome: string, documento: string, codigo?: stri
         || (digitos.length >= 3 && somenteDigitos(documento).includes(digitos));
 }
 
-// Pendentes primeiro (é o que precisa de ação); dentro de cada status, pela data
 const ORDEM_STATUS: Record<string, number> = { pendente: 0, aprovado: 1, recusado: 2 };
 function ordenar<T extends { status: string }>(lista: T[], data: (x: T) => string) {
     return [...lista].sort((a, b) => (ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status]) || data(a).localeCompare(data(b)));
@@ -50,7 +48,6 @@ function ordenar<T extends { status: string }>(lista: T[], data: (x: T) => strin
 
 export const AdminGerenciarAgendas = () => {
     const [aba, setAba] = useState<"retiradas" | "doacoes">("retiradas");
-    // Agendamento aberto no modal: "r-15" (retirada) ou "d-12" (doação)
     const [aberto, setAberto] = useState<string | null>(null);
     const [mensagem, setMensagem] = useState("");
     const [carregando, setCarregando] = useState(true);
@@ -59,19 +56,16 @@ export const AdminGerenciarAgendas = () => {
     const [doacoes, setDoacoes] = useState<IAdminAgendaDoacao[]>([]);
     const [estoque, setEstoque] = useState<IAdminEstoque[]>([]);
 
-    // Filtros de cada aba: o que está nos campos e o que foi aplicado no Buscar
     const [camposR, setCamposR] = useState<IFiltro>(FILTRO_VAZIO);
     const [filtroR, setFiltroR] = useState<IFiltro>(FILTRO_VAZIO);
     const [camposD, setCamposD] = useState<IFiltro>(FILTRO_VAZIO);
     const [filtroD, setFiltroD] = useState<IFiltro>(FILTRO_VAZIO);
 
-    // Edições ainda não gravadas, por card ("r-15", "d-12")
     const [datas, setDatas] = useState<Record<string, string>>({});
-    const [quantidades, setQuantidades] = useState<Record<string, number>>({}); // chave: "15-RC001"
+    const [quantidades, setQuantidades] = useState<Record<string, number>>({});
     const [observacoes, setObservacoes] = useState<Record<string, string>>({});
     const [erros, setErros] = useState<Record<string, string>>({});
 
-    // Busca tudo nos services (depois de cada decisão, cotas e estoque mudam)
     const buscarTudo = () => Promise.all([buscarSolicitacoesRetirada(), buscarSolicitacoesDoacao(), buscarEstoque()]);
 
     function aplicar([r, d, e]: Awaited<ReturnType<typeof buscarTudo>>) {
@@ -85,7 +79,6 @@ export const AdminGerenciarAgendas = () => {
         aplicar(await buscarTudo());
     }
 
-    // Carrega uma vez ao abrir a tela; depois, recarregar() é chamado a cada decisão
     useEffect(() => {
         buscarTudo().then(aplicar);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +98,6 @@ export const AdminGerenciarAgendas = () => {
         return quantidades[`${agenda.id}-${item.codigoProduto}`] ?? item.quantidade;
     }
 
-    // Situação de um item pendente: sem estoque bloqueia; acima da cota só avisa
     function situacao(agenda: IAdminAgenda, item: IAdminAgendaItem) {
         const q = qtd(agenda, item);
         const cota = agenda.cotas.find(c => c.codigo === item.codigoProduto);
@@ -121,7 +113,6 @@ export const AdminGerenciarAgendas = () => {
         return `${cota.saldoCota} de ${cota.cotaMensal} kg`;
     }
 
-    // Executa uma decisão: mostra erro no card ou recarrega e avisa
     async function executar(chave: string, acao: () => Promise<void>, texto: string) {
         try {
             await acao();
@@ -188,7 +179,6 @@ export const AdminGerenciarAgendas = () => {
         else setFiltroD(FILTRO_VAZIO);
     }
 
-    // Itens com a unidade de cada produto, para a tabela
     const resumoItens = (agenda: IAdminAgenda) =>
         agenda.itensSolicitados.map(i => `${i.item} (${i.quantidade} ${i.unidade})`).join(", ");
 
@@ -200,7 +190,6 @@ export const AdminGerenciarAgendas = () => {
         </tr>
     );
 
-    // Agendamento aberto no modal
     const agenda = aberto?.startsWith("r-") ? retiradas.find(r => `r-${r.id}` === aberto) : undefined;
     const doacao = aberto?.startsWith("d-") ? doacoes.find(d => `d-${d.id}` === aberto) : undefined;
 
@@ -326,7 +315,6 @@ export const AdminGerenciarAgendas = () => {
                 </div>
             )}
 
-            {/* Modal — retirada (mesmo conteúdo e regras do antigo card) */}
             {agenda && (() => {
                 const chave = `r-${agenda.id}`;
                 const pendente = agenda.status === "pendente";
@@ -456,7 +444,6 @@ export const AdminGerenciarAgendas = () => {
                 );
             })()}
 
-            {/* Modal — doação (mesmo conteúdo e regras do antigo card) */}
             {doacao && (() => {
                 const chave = `d-${doacao.id}`;
                 const pendente = doacao.status === "pendente";

@@ -1,4 +1,3 @@
-// Model de Movimentacao e Lote_movimentacao (entrada/saída/descarte de estoque)
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 

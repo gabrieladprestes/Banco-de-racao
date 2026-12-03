@@ -1,11 +1,7 @@
-// Proteção das rotas por chave de API.
-// Toda chamada precisa do cabeçalho  x-api-key: <a mesma chave da variável API_KEY do servidor>.
-// Sem a variável API_KEY (ex.: no PC de quem está desenvolvendo) a proteção fica desligada.
 const crypto = require("crypto");
 
 const CABECALHO = "x-api-key";
 
-// Compara em tempo constante (não dá pistas da chave pelo tempo de resposta)
 function chavesIguais(recebida, esperada) {
     const a = Buffer.from(String(recebida ?? ""));
     const b = Buffer.from(String(esperada));

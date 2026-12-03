@@ -7,5 +7,6 @@
         "node_modules{,/**}",
         ".env",
         "img{,/**}"
-    ]
+    ],
+    "appService.defaultWebAppToDeploy": "/subscriptions/eebe4f5d-d144-4413-babb-2dc5bfc5cf2d/resourceGroups/rg-banco-racao/providers/Microsoft.Web/sites/bancoracao-api"
 }

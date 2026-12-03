@@ -1,6 +1,3 @@
-// Documentação da API no padrão OpenAPI 3 (Swagger). Abra /api-docs com o servidor rodando.
-// Para testar pelo Swagger: clique em "Authorize" e informe a chave da API (x-api-key).
-
 const json = schema => ({ "application/json": { schema } });
 const ref = nome => ({ $ref: `#/components/schemas/${nome}` });
 const lista = nome => ({ type: "array", items: ref(nome) });
@@ -215,7 +212,6 @@ module.exports = {
         },
     },
     paths: {
-        // ------------------------------------------------------------- Site
         "/retirada": {
             get: { tags: ["Site"], summary: "Histórico de retiradas", responses: comErros({ 200: ok("Itens retirados", lista("HistoricoItem")) }) },
         },
@@ -251,7 +247,6 @@ module.exports = {
             },
         },
 
-        // ------------------------------------------------------------- Admin
         "/admin/dados": {
             get: {
                 tags: ["Admin - Dados"], summary: "Produtos, lotes, agendamentos (com itens e movimentações) e descartes",

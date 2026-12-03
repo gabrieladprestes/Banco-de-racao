@@ -1,6 +1,3 @@
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomRedesSociais)
-// Ícones das redes sociais (estilo .icone-social definido no app/(site)/layoutBemEstar.css).
-// Usado na faixa superior de acessibilidade.
 export const CustomRedesSociais = () => {
     return (
         <div className="d-flex align-items-center gap-2">

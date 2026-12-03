@@ -1,13 +1,9 @@
-/* As cores vêm das variáveis do app/globals.css (--cor-verde-agua etc.)
-   e a fonte Outfit já é carregada no app/layout.tsx */
-
 .content {
     display: flex;
     justify-content: center;
     padding: 32px 16px;
 }
 
-/* recibos */
 
 .bloco_recibo {
     width: 100%;
@@ -38,7 +34,6 @@
     margin: 0;
 }
 
-/* Dados da pessoa: as colunas se ajustam à largura da tela */
 .dados_pessoa {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -66,7 +61,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Em telas menores a tabela de itens rola para o lado, sem alargar a página */
 .tabela_scroll {
     overflow-x: auto;
     border: 2px solid var(--cor-verde-agua);
@@ -117,7 +111,6 @@
     background-color: #ba3504;
 }
 
-/* Recibo sem id, não encontrado ou servidor fora do ar */
 .mensagem {
     text-align: center;
     margin: 0;

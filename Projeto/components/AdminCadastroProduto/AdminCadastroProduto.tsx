@@ -42,18 +42,15 @@ export const AdminCadastroProduto = () => {
     const [carregando, setCarregando] = useState(true);
     const [mensagem, setMensagem] = useState("");
 
-    // Filtros: o que está nos campos e o que foi aplicado no Buscar
     const [campos, setCampos] = useState<IFiltro>(FILTRO_INICIAL);
     const [filtro, setFiltro] = useState<IFiltro>(FILTRO_INICIAL);
 
-    // Modal de cadastro/edição (editando = null: produto novo)
     const [modalAberto, setModalAberto] = useState(false);
     const [editando, setEditando] = useState<IAdminProduto | null>(null);
     const [form, setForm] = useState<IAdminProdutoForm>(FORM_VAZIO);
     const [codigoSugerido, setCodigoSugerido] = useState("");
     const [erro, setErro] = useState("");
 
-    // Confirmação de desativar
     const [paraDesativar, setParaDesativar] = useState<IAdminProduto | null>(null);
 
     function recarregar() {
@@ -75,7 +72,6 @@ export const AdminCadastroProduto = () => {
 
     const saldo = (codigo: string) => totalEstoque(estoque.find(e => e.codigo === codigo)?.lotes ?? []);
 
-    // ---- Filtros ----
     function buscar() {
         setFiltro(campos);
     }
@@ -85,7 +81,6 @@ export const AdminCadastroProduto = () => {
         setFiltro(FILTRO_INICIAL);
     }
 
-    // ---- Modal ----
     function abrirNovo() {
         setEditando(null);
         setForm(FORM_VAZIO);
@@ -106,7 +101,6 @@ export const AdminCadastroProduto = () => {
         setForm(f => ({ ...f, ...campos }));
     }
 
-    // No cadastro, o código acompanha o tipo enquanto o usuário não o alterar
     function trocarTipo(tipo: string) {
         if (editando) {
             alterarForm({ tipo });
@@ -134,7 +128,6 @@ export const AdminCadastroProduto = () => {
         }
     }
 
-    // ---- Situação ----
     async function confirmarDesativar() {
         if (!paraDesativar) return;
         const p = await alterarSituacaoProduto(paraDesativar.id, false);
@@ -257,7 +250,6 @@ export const AdminCadastroProduto = () => {
                 </table>
             </div>
 
-            {/* Modal de cadastro / edição */}
             {modalAberto && (
                 <div className={styles.backdrop} onClick={() => setModalAberto(false)}>
                     <form className={styles.modal} onClick={e => e.stopPropagation()} onSubmit={salvar}>
@@ -342,7 +334,6 @@ export const AdminCadastroProduto = () => {
                 </div>
             )}
 
-            {/* Confirmação de desativar */}
             {paraDesativar && (
                 <div className={styles.backdrop} onClick={() => setParaDesativar(null)}>
                     <div className={styles.modalConfirmar} role="alertdialog" aria-modal="true" aria-labelledby="titulo-desativar" onClick={e => e.stopPropagation()}>

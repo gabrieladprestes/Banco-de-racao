@@ -1,13 +1,9 @@
-// Validação: confere o que chega das telas antes de ir para o banco.
-// São funções puras (não acessam o banco), por isso têm testes unitários em tests/validacao.test.js
 const { invalido } = require("./erros");
 
-// O driver do SQL Server pode devolver números como texto (ex.: "7"). Converte antes de comparar.
 const numero = valor => (valor === null || valor === undefined ? null : Number(valor));
 
 const somenteDigitos = valor => String(valor ?? "").replace(/\D/g, "");
 
-// Texto opcional ou obrigatório, com o tamanho máximo da coluna no banco
 function texto(valor, campo, max, obrigatorio = false) {
     const t = String(valor ?? "").trim();
     if (obrigatorio && !t) throw invalido(`Informe ${campo}.`);
@@ -15,7 +11,6 @@ function texto(valor, campo, max, obrigatorio = false) {
     return t || null;
 }
 
-// Data no formato AAAA-MM-DD
 function data(valor, campo, obrigatorio = false) {
     const t = String(valor ?? "").trim();
     if (!t) {
@@ -38,7 +33,6 @@ function idDaUrl(req) {
     return id;
 }
 
-// CPF e CNPJ ficam no banco com pontuação, como no script do grupo
 const formatarCpf = digitos => digitos.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
 const formatarCnpj = digitos => digitos.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
 
@@ -54,7 +48,6 @@ function cnpj(valor) {
     return formatarCnpj(d);
 }
 
-// CadÚnico (NIS): 11 dígitos, no formato 425.84295.12-4
 function cadUnico(valor) {
     const d = somenteDigitos(valor);
     if (d.length !== 11) throw invalido("O CadÚnico deve ter 11 dígitos.");
@@ -68,7 +61,6 @@ function cep(valor) {
     return d.replace(/(\d{5})(\d{3})/, "$1-$2");
 }
 
-// Valor de uma lista fechada (ex.: espécie). Vazio vira null quando o campo é opcional.
 function opcao(valor, campo, opcoes, obrigatorio = false) {
     const t = String(valor ?? "").trim();
     if (!t) {
@@ -82,7 +74,6 @@ function opcao(valor, campo, opcoes, obrigatorio = false) {
 const simNao = valor => (valor === true || valor === 1 || valor === "1" || valor === "true" ? true
     : valor === false || valor === 0 || valor === "0" || valor === "false" ? false : null);
 
-// Data de hoje no fuso do computador (AAAA-MM-DD)
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 
 module.exports = {

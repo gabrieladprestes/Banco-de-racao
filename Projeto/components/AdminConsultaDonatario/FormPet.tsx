@@ -11,8 +11,6 @@ interface Props {
     onCancelar: () => void;
 }
 
-// Formulário de um pet, dentro do modal do donatário.
-// Não grava nada sozinho: o pet entra na lista e tudo é salvo no "Salvar" do modal.
 export function FormPet({ inicial, novo, onSalvar, onCancelar }: Props) {
     const [pet, setPet] = useState<IAdminPetForm>(inicial);
     const [erro, setErro] = useState("");

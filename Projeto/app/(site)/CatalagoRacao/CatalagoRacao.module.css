@@ -1,6 +1,3 @@
-/* Cabeçalho e cards centralizados com largura máxima (em vez de margens fixas),
-   assim o conteúdo se ajusta a notebooks e telas menores */
-
 .cabecalho {
     max-width: 1100px;
     margin: 20px auto 40px;

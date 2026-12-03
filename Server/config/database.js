@@ -1,16 +1,8 @@
-// Conexão com o banco. Funciona de dois jeitos:
-//
-//   1. Azure SQL (ou qualquer SQL Server com usuário e senha): preencha o arquivo Server/.env
-//      (copie o .env.example). O .env NÃO vai para o GitHub, porque tem a senha.
-//   2. SQL Server local do Windows (sem .env): usa o login do Windows, como antes.
-//      Troque o nome do servidor em SERVIDOR_LOCAL se precisar.
 require("dotenv").config({ path: require("path").join(__dirname, "..", ".env"), quiet: true });
 
 const SERVIDOR_LOCAL = "NoteGab";
 const usarAzure = Boolean(process.env.DB_SERVER);
 
-// O driver do Windows (msnodesqlv8) só é carregado no modo local:
-// na hospedagem ele nem precisa estar instalado
 const sql = usarAzure ? require("mssql") : require("mssql/msnodesqlv8");
 
 const database = usarAzure
@@ -20,7 +12,7 @@ const database = usarAzure
         user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
         options: {
-            encrypt: true,                 // o Azure exige conexão criptografada
+            encrypt: true,
             trustServerCertificate: false,
         },
         connectionTimeout: 30000,
@@ -48,8 +40,6 @@ async function conectar() {
     }
 }
 
-// Transação: grava tudo ou nada (ex.: Usuario + Fisico + animais).
-// "acao" recebe uma função que cria os comandos SQL dentro da transação.
 async function emTransacao(acao) {
     const cn = await conectar();
     const transacao = new sql.Transaction(cn);
@@ -64,7 +54,6 @@ async function emTransacao(acao) {
     }
 }
 
-// Comandos SQL fora de transação (só leitura ou um comando só)
 async function semTransacao() {
     const cn = await conectar();
     return () => cn.request();

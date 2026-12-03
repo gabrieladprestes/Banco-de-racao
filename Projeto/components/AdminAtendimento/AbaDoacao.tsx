@@ -11,18 +11,12 @@ import { somenteDigitos } from "../../utils/textoUtils";
 import { AdminModalRecebimento } from "../AdminModalRecebimento/AdminModalRecebimento";
 import { PackagePlus } from "lucide-react";
 
-// Aba Doação do Atendimento: o doador chega no balcão para entregar uma doação,
-// agendada ou não (botão "Receber doação sem agendamento").
-//
-// Uma busca só (nome, CPF/CNPJ ou código do agendamento) filtra a tabela de doações.
-// Se a busca chegar a um doador só, o card dele aparece acima da tabela.
 
 interface IFiltro {
     termo: string;
     data: string;
 }
 
-// A doação bate com o termo pelo nome, pelo CPF/CNPJ (só os dígitos) ou pelo código do agendamento
 function bateComTermo(d: IAdminDoacaoAgendada, termo: string) {
     const texto = termo.trim().toLowerCase();
     if (!texto) return true;
@@ -41,19 +35,16 @@ export function AbaDoacao() {
     const [doacoes, setDoacoes] = useState<IAdminDoacaoAgendada[]>([]);
     const [carregando, setCarregando] = useState(true);
 
-    // Doadores encontrados pela busca (quando é mais de um, o funcionário escolhe)
     const [encontrados, setEncontrados] = useState<IAdminDoadorCadastro[]>([]);
     const [selecionado, setSelecionado] = useState<IAdminDoadorCadastro | null>(null);
     const [recebidas, setRecebidas] = useState<IAdminHistoricoDoacao[]>([]);
 
     const [recebimento, setRecebimento] = useState<IAdminDoacaoAgendada | null>(null);
-    // Doação sem agendamento: aberta pelo botão (com o doador do card, se houver)
     const [semAgendamento, setSemAgendamento] = useState<{ doador?: IAdminDoadorCadastro } | null>(null);
     const [mensagem, setMensagem] = useState("");
 
     function carregarDoacoes() {
         return buscarDoacoesAgendadas().then(lista => {
-            // Do mais antigo para o mais novo: os atrasados ficam em cima
             setDoacoes([...lista].sort((a, b) => a.dataAgendada.localeCompare(b.dataAgendada)));
             setCarregando(false);
         });
@@ -63,7 +54,6 @@ export function AbaDoacao() {
         carregarDoacoes();
     }, []);
 
-    // Últimas doações já recebidas do doador
     async function selecionar(doador: IAdminDoadorCadastro) {
         setSelecionado(doador);
         const historico = await buscarHistoricoDoacoes();
@@ -80,7 +70,6 @@ export function AbaDoacao() {
         setEncontrados([]);
         if (!novo.termo) return;
 
-        // Doadores pelo nome/documento e os donos das doações cujo código bate com a busca
         const porCadastro = await buscarDoadores(novo.termo);
         const docsPorCodigo = doacoes
             .filter(d => d.codigoAgendamento.toLowerCase().includes(novo.termo.toLowerCase()))
@@ -109,7 +98,6 @@ export function AbaDoacao() {
         if (selecionado) selecionar(selecionado);
     }
 
-    // Tabela: com um doador escolhido, só as doações dele; senão, o que bate com a busca
     const lista = doacoes.filter(d =>
         (selecionado ? mesmoDocumento(d.cpfCnpj, selecionado.cpfCnpj) : bateComTermo(d, filtro.termo)) &&
         (!filtro.data || d.dataAgendada === filtro.data)

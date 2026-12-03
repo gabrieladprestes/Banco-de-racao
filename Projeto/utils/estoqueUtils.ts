@@ -25,32 +25,26 @@ export function totalReservado(lotes: IAdminEstoqueLote[]) {
     return lotes.reduce((acc, l) => acc + l.saldoReservado, 0);
 }
 
-// Saldo físico em lotes dentro da validade (inclui o que está reservado).
-// Usado na Saída de Doação: a retirada já foi aprovada, então pode usar a própria reserva.
 export function saldoValido(lotes: IAdminEstoqueLote[]) {
     return lotes
         .filter(l => statusValidade(l.validade) !== "vencido")
         .reduce((acc, l) => acc + l.saldoEstoque, 0);
 }
 
-// O que pode ser entregue: só lotes dentro da validade, descontando o reservado
 export function disponivelParaLiberar(lotes: IAdminEstoqueLote[]) {
     return lotes
         .filter(l => statusValidade(l.validade) !== "vencido")
         .reduce((acc, l) => acc + Math.max(l.saldoEstoque - l.saldoReservado, 0), 0);
 }
 
-// ---- Situação do produto (Consulta de Estoque) ----
 
-// Só contam lotes com saldo: um lote vencido já zerado não precisa de atenção.
-// Um produto pode ter mais de uma situação ao mesmo tempo (ex.: sem estoque válido e com lote vencido).
 export type FiltroSituacao = "ok" | "vencendo" | "vencido" | "sem-estoque";
 
 export interface ISituacaoEstoque {
-    semEstoque: boolean;        // nenhum saldo dentro da validade
-    lotesVencidos: number;      // lotes vencidos que ainda têm saldo (precisam ser descartados)
+    semEstoque: boolean;
+    lotesVencidos: number;
     saldoVencido: number;
-    lotesVencendo: number;      // lotes com saldo que vencem em até 30 dias
+    lotesVencendo: number;
 }
 
 export function situacaoEstoque(lotes: IAdminEstoqueLote[]): ISituacaoEstoque {
@@ -71,7 +65,6 @@ export function temSituacao(s: ISituacaoEstoque, filtro: FiltroSituacao) {
     return !s.semEstoque && s.lotesVencidos === 0 && s.lotesVencendo === 0;
 }
 
-// Texto do prazo de validade: "vence em 20 dias", "vence hoje", "venceu há 3 dias"
 export function textoPrazo(validade: string) {
     const dias = diasAte(validade);
     const d = (n: number) => `${n} ${n === 1 ? "dia" : "dias"}`;
@@ -80,18 +73,15 @@ export function textoPrazo(validade: string) {
     return `vence em ${d(dias)}`;
 }
 
-// ---- Lotes ----
 
 export const textoLoteFabricante = (lote?: string) => lote?.trim() || "Não informado";
 
-// Lotes que podem sair: dentro da validade, com saldo, do que vence primeiro para o último
 export function lotesParaSaida(lotes: IAdminEstoqueLote[]) {
     return lotes
         .filter(l => statusValidade(l.validade) !== "vencido" && l.saldoEstoque > 0)
         .sort((a, b) => a.validade.localeCompare(b.validade));
 }
 
-// Sugestão de saída: começa pelo lote que vence primeiro e passa para o próximo se faltar
 export function sugerirLotesSaida(lotes: IAdminEstoqueLote[], quantidade: number) {
     const sugestao: { lote: string; quantidade: number }[] = [];
     let falta = quantidade;
@@ -104,20 +94,15 @@ export function sugerirLotesSaida(lotes: IAdminEstoqueLote[], quantidade: number
     return sugestao;
 }
 
-// Regra de entrada: mesmo lote do fabricante + mesma validade = mesmo lote interno.
-// Sem lote do fabricante, sempre gera um lote interno novo.
 export function loteCorrespondente(lotes: IAdminEstoqueLote[], loteFabricante: string, validade: string) {
     const fabricante = loteFabricante.trim().toUpperCase();
     if (!fabricante || !validade) return undefined;
     return lotes.find(l => (l.loteFabricante ?? "").toUpperCase() === fabricante && l.validade === validade);
 }
 
-// Prefixo do lote interno por tipo de produto (mantém o padrão L001, M001, P001)
 const PREFIXO_POR_TIPO: Record<string, string> = { "Ração": "L", "Medicamento": "M", "Petisco": "P" };
 export const prefixoLote = (tipo: string) => PREFIXO_POR_TIPO[tipo] ?? "O";
 
-// Espalha o total reservado pelos lotes válidos, do que vence primeiro ao último
-// (a reserva vale para o produto; nos lotes ela só serve para mostrar onde está)
 export function distribuirReserva(lotes: IAdminEstoqueLote[], total: number) {
     let falta = total;
     const ordem = [...lotes].sort((a, b) => a.validade.localeCompare(b.validade));

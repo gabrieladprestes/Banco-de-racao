@@ -1,4 +1,3 @@
-// Testes unitários das regras do domínio (utils/regras.js e montagem do /admin/dados)
 const r = require("../utils/regras");
 const { ErroRequisicao } = require("../utils/erros");
 

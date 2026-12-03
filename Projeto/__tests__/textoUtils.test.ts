@@ -1,4 +1,3 @@
-// Testes das máscaras e da validação de documentos (utils/textoUtils.ts)
 import {
     documentoValido, formatarDocumento, mascaraCadUnico, mascaraCep, mascaraCnpj, mascaraCpf, mascaraTelefone, somenteDigitos,
 } from "@/utils/textoUtils";

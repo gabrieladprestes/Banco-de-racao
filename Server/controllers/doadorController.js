@@ -1,4 +1,3 @@
-// Controller de doadores (Admin): pessoa física (CPF, sem CadÚnico) ou jurídica (CNPJ)
 const { emTransacao, semTransacao } = require("../config/database");
 const doadorModel = require("../models/doadorModel");
 const pessoaModel = require("../models/pessoaModel");
@@ -49,7 +48,6 @@ async function atualizar(req, resp) {
     try {
         const id = idDaUrl(req);
         const pessoa = dadosPessoa(req.body);
-        // O CPF/CNPJ não muda: só os dados de contato
         await emTransacao(async request => {
             if (!(await pessoaModel.atualizarUsuario(request, id, pessoa))) throw naoEncontrado("Doador não encontrado.");
         });
@@ -68,7 +66,6 @@ async function excluir(req, resp) {
             const qtd = await agendamentoModel.contarDoUsuario(request, id);
             if (qtd > 0) throw conflito(`Não é possível excluir: o doador tem ${qtd} agendamento(s) no histórico.`);
 
-            // Pessoa física com animais é donatário: não se exclui por aqui
             if ((await animalModel.contarDoUsuario(request, id)) > 0) throw conflito("Não é possível excluir: esta pessoa tem animais cadastrados.");
 
             await pessoaModel.excluirJuridico(request, id);

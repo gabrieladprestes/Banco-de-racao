@@ -2,7 +2,6 @@ import { carregarDados, dadosDoadorDe, donatarioDe, nomeProdutoDe } from "./dado
 import { dataRelativa, getTodayDate } from "../utils/dateUtils";
 import { disponivelParaLiberar, statusValidade } from "../utils/estoqueUtils";
 
-// Lê os mesmos dados das outras telas (banco ou mocks), então reflete o que foi feito.
 
 export interface IAdminCompromisso {
     chave: string;
@@ -33,24 +32,21 @@ export async function buscarResumoDashboard(): Promise<IAdminResumoDashboard> {
     const hoje = getTodayDate();
     const daquiSeteDias = dataRelativa(7);
 
-    // Estoque disponível, separado por unidade de medida
     let disponivelKg = 0;
     let disponivelUn = 0;
     let produtosComSaldo = 0;
     for (const produto of dados.estoque) {
         const disponivel = disponivelParaLiberar(produto.lotes);
         if (produto.unidade === "kg") disponivelKg += disponivel;
-        else if (produto.unidade === "g") disponivelKg += disponivel / 1000; // petiscos (em gramas) entram no total em kg
+        else if (produto.unidade === "g") disponivelKg += disponivel / 1000;
         else disponivelUn += disponivel;
         if (disponivel > 0) produtosComSaldo++;
     }
     disponivelKg = Math.round(disponivelKg * 10) / 10;
 
-    // Validade dos lotes que ainda têm saldo
     const lotes = dados.estoque.flatMap(e => e.lotes).filter(l => l.saldoEstoque > 0);
     const vencidos = lotes.filter(l => statusValidade(l.validade) === "vencido");
 
-    // Agenda: retiradas e doações aprovadas, atrasadas ou dos próximos 7 dias
     const retiradas: IAdminCompromisso[] = dados.solicitacoesRetirada
         .filter(s => s.status === "aprovado" && s.dataAgendada <= daquiSeteDias)
         .map(s => ({

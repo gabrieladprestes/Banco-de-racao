@@ -5,22 +5,15 @@ import { incluirNoEstoque } from "./estoque.service";
 import { carregarDados } from "./dados";
 import { apiPost, apiPut, usarServidor } from "./api";
 
-// Com o servidor configurado (ver services/api.ts), tudo vai para o banco:
-//   POST /admin/produtos, PUT /admin/produtos/:id, PUT /admin/produtos/:id/situacao
-// Sem servidor, as funções alteram os mocks (só na memória: voltam ao original com F5).
 
-// Campos do formulário (o id é gerado e o produto nasce ativo)
 export type IAdminProdutoForm = Omit<IAdminProduto, "id" | "ativo">;
 
 export async function buscarProdutos(): Promise<IAdminProduto[]> {
-    // Devolve uma cópia, para a tela não alterar os dados sem passar pelo service
     return structuredClone((await carregarDados()).produtos);
 }
 
-// Prefixo do código sugerido por tipo: Ração R001, Medicamento M001, Petisco P001, Outros O001
 const PREFIXO_CODIGO: Record<string, string> = { "Ração": "R", "Medicamento": "M", "Petisco": "P", "Outros": "O" };
 
-// Próximo código livre do tipo (ex.: R001, R002...). Os códigos antigos (RC001...) não entram na conta.
 export function sugerirCodigo(tipo: string, produtos: IAdminProduto[]) {
     const prefixo = PREFIXO_CODIGO[tipo];
     if (!prefixo) return "";
@@ -29,14 +22,12 @@ export function sugerirCodigo(tipo: string, produtos: IAdminProduto[]) {
     return `${prefixo}${String(Math.max(0, ...numeros) + 1).padStart(3, "0")}`;
 }
 
-// Saldo em estoque do produto (todos os lotes). Com saldo, a unidade não pode mudar.
 export function saldoDoProduto(codigo: string) {
     return (mockEstoque.find(e => e.codigo === codigo)?.lotes ?? []).reduce((acc, l) => acc + l.saldoEstoque, 0);
 }
 
 const normalizar = (texto: string) => texto.trim().toLowerCase();
 
-// Validações comuns ao cadastro e à edição
 function validar(dados: IAdminProdutoForm, idAtual?: number) {
     const nome = dados.nome.trim();
     if (!nome || !dados.tipo) throw new Error("Preencha nome e tipo.");
@@ -52,8 +43,6 @@ function produtoPorId(id: number) {
     return produto;
 }
 
-// Cadastro: grava o produto e já o coloca no estoque (com saldo zero),
-// para aparecer na Consulta de Estoque e no Recebimento.
 export async function cadastrarProduto(dados: IAdminProdutoForm): Promise<IAdminProduto> {
     const codigo = dados.codigo.trim().toUpperCase();
     if (!codigo) throw new Error("Preencha o código.");
@@ -79,8 +68,6 @@ export async function cadastrarProduto(dados: IAdminProdutoForm): Promise<IAdmin
     return structuredClone(produto);
 }
 
-// Edição: o código não muda (está nos lotes e no histórico).
-// A unidade só muda se o produto não tiver saldo, para os números do estoque não mudarem de sentido.
 export async function atualizarProduto(id: number, dados: IAdminProdutoForm): Promise<IAdminProduto> {
     if (usarServidor) {
         if (!dados.nome.trim() || !dados.tipo) throw new Error("Preencha nome e tipo.");
@@ -97,7 +84,6 @@ export async function atualizarProduto(id: number, dados: IAdminProdutoForm): Pr
     produto.unidade = dados.unidade;
     produto.descricao = dados.descricao.trim();
 
-    // O estoque guarda nome, tipo e unidade para as telas: mantém igual ao cadastro
     const item = mockEstoque.find(e => e.codigo === produto.codigo);
     if (item) {
         item.nome = produto.nome;
@@ -107,7 +93,6 @@ export async function atualizarProduto(id: number, dados: IAdminProdutoForm): Pr
     return structuredClone(produto);
 }
 
-// Desativar não apaga: o produto sai do recebimento, mas fica no estoque e no histórico
 export async function alterarSituacaoProduto(id: number, ativo: boolean): Promise<IAdminProduto> {
     if (usarServidor) {
         await apiPut(`/admin/produtos/${id}/situacao`, { ativo });

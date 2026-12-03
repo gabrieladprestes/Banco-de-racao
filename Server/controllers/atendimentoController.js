@@ -1,4 +1,3 @@
-// Controller da tela Atendimento (Admin): receber doação, entregar retirada e doação no balcão
 const { emTransacao } = require("../config/database");
 const agendamentoModel = require("../models/agendamentoModel");
 const loteModel = require("../models/loteModel");
@@ -9,7 +8,6 @@ const { idDaUrl, data, texto, quantidadePositiva, somenteDigitos, numero, hoje, 
 const { loteInterno, idDoLoteInterno, codigoAgendamento, responsavel } = require("../utils/regras");
 const { produtoPorCodigo, buscarAgendamento, exigirStatus } = require("./ajudantes");
 
-// Itens recebidos (doação): confere tudo antes de gravar
 async function conferirItensRecebidos(request, itens) {
     if (!Array.isArray(itens) || itens.length === 0) throw invalido("Inclua ao menos um item no recebimento.");
     const conferidos = [];
@@ -26,8 +24,6 @@ async function conferirItensRecebidos(request, itens) {
     return conferidos;
 }
 
-// Entrada nos lotes: mesmo lote do fabricante + mesma validade soma no lote existente;
-// sem lote do fabricante (ou lote diferente) cria um lote novo
 async function darEntrada(request, idMov, conferidos) {
     const usados = [];
     for (const item of conferidos) {
@@ -71,7 +67,6 @@ async function receber(req, resp) {
     }
 }
 
-// Doação sem agendamento (no balcão): cria o agendamento já recebido
 async function doacaoBalcao(req, resp) {
     try {
         const resultado = await emTransacao(async request => {
@@ -99,7 +94,6 @@ async function doacaoBalcao(req, resp) {
                 ...naoCadastrado,
             });
 
-            // Itens oferecidos = o que foi recebido (somando o mesmo produto)
             const porProduto = new Map();
             conferidos.forEach(c => porProduto.set(c.produto.Id_produto, (porProduto.get(c.produto.Id_produto) ?? 0) + c.quantidade));
             for (const [idProduto, qtd] of porProduto) {
@@ -116,7 +110,6 @@ async function doacaoBalcao(req, resp) {
     }
 }
 
-// Entrega de retirada: baixa nos lotes escolhidos pelo atendente
 async function entregar(req, resp) {
     try {
         const id = idDaUrl(req);
@@ -151,7 +144,6 @@ async function entregar(req, resp) {
                 }
                 const solicitado = numero(pedido.Quantidade);
                 if (total > solicitado) throw invalido(`${pedido.Nome}: não é possível entregar mais que o solicitado (${solicitado}).`);
-                // Não pode usar a reserva de outras retiradas aprovadas
                 const limite = await loteModel.disponivel(request, numero(pedido.Id_produto), id);
                 if (total > limite) throw invalido(`${pedido.Nome}: só ${limite} podem sair; o restante está reservado para outras retiradas.`);
             }

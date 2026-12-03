@@ -29,7 +29,6 @@ import styles from "./layoutSidebar.module.css";
 import logoDepartamento from "./img/logo_Bem-EstarAnimal.png";
 import logoPrefeitura from "./img/logo_prefeituraVotorantim.png";
 
-// Título mostrado no topo de cada página do admin (mesmo ícone do menu lateral)
 const tituloPadrao = { texto: "Painel Administrativo", Icone: LayoutDashboard };
 const titulos: Record<string, { texto: string; Icone: LucideIcon }> = {
     "/Admin/DashboardAdmin": tituloPadrao,
@@ -43,7 +42,6 @@ const titulos: Record<string, { texto: string; Icone: LucideIcon }> = {
     "/Admin/HistoricoRetiradas": { texto: "Histórico", Icone: ScrollText },
 };
 
-// Grupo do menu de cada página: o grupo da página atual abre sozinho
 const grupoDaPagina: Record<string, string> = {
     "/Admin/ConsultaEstoque": "estoque",
     "/Admin/CadastroProdutos": "estoque",
@@ -60,8 +58,6 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
     const [openMenu, setOpenMenu] = useState<string | null>(grupoDaPagina[pathname] ?? null);
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
-    // Ao mudar de página (pelo menu, pelo Dashboard ou pelo navegador), abre o grupo dela.
-    // Ajuste de estado durante a renderização: padrão recomendado pelo React no lugar de useEffect.
     const [paginaAnterior, setPaginaAnterior] = useState(pathname);
     if (pathname !== paginaAnterior) {
         setPaginaAnterior(pathname);
@@ -69,10 +65,8 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
     }
 
     const toggle = (key: string) => setOpenMenu(openMenu === key ? null : key);
-    // No celular, fecha a sidebar ao clicar em um link
     const fechar = () => setSidebarOpen(false);
 
-    // Destaque da página atual
     const ativo = (href: string) => (pathname === href ? styles.linkAtivo : "");
     const grupoAtivo = (grupo: string) => (grupoDaPagina[pathname] === grupo ? styles.menuBtnAtivo : "");
 
@@ -142,7 +136,6 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
                 </nav>
 
                 <div className={styles.sidebarFooter}>
-                    {/* Ainda não existe página de login: por enquanto volta para a Home */}
                     <Link href="/" className={styles.btnSair}>
                         <LogOut size={15} /> Sair
                     </Link>
@@ -171,7 +164,6 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
     );
 }
 
-// Faixa no topo quando não dá para ler os dados do servidor (servidor desligado, banco fora do ar...)
 function AvisoErroLeitura() {
     const [mensagem, setMensagem] = useState("");
     useEffect(() => {

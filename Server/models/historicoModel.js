@@ -1,7 +1,5 @@
-// Model do histórico do site (doações e retiradas)
 const { sql } = require("../config/database");
 
-// Só aparecem os itens que já saíram/entraram no estoque (o atendente escolheu o lote no Admin)
 async function listarPorTipo(request, tipo) {
     const resultado = await request()
         .input("tipo", sql.VarChar(10), tipo)

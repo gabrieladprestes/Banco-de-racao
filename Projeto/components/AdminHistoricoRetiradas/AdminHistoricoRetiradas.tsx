@@ -18,12 +18,11 @@ interface IFiltro {
     busca: string;
     inicio: string;
     fim: string;
-    origem: "" | "agendada" | "sem-agendamento";   // só nas doações
+    origem: "" | "agendada" | "sem-agendamento";
 }
 const FILTRO_VAZIO: IFiltro = { busca: "", inicio: "", fim: "", origem: "" };
 const igual = (a: IFiltro, b: IFiltro) => JSON.stringify(a) === JSON.stringify(b);
 
-// A busca aceita nome, CPF/CNPJ, código do agendamento, código ou nome do produto e lotes (interno ou do fabricante)
 function bateBusca(termo: string, textos: (string | undefined)[], documento: string) {
     const t = termo.trim().toLowerCase();
     if (!t) return true;
@@ -42,7 +41,6 @@ export const AdminHistoricoRetiradas = () => {
     const [doacoes, setDoacoes] = useState<IAdminHistoricoDoacao[]>([]);
     const [carregando, setCarregando] = useState(true);
 
-    // Filtros de cada aba: o que está nos campos e o que foi aplicado no Buscar
     const [camposR, setCamposR] = useState<IFiltro>(FILTRO_VAZIO);
     const [filtroR, setFiltroR] = useState<IFiltro>(FILTRO_VAZIO);
     const [camposD, setCamposD] = useState<IFiltro>(FILTRO_VAZIO);
@@ -52,7 +50,6 @@ export const AdminHistoricoRetiradas = () => {
     const [doacaoSelecionada, setDoacaoSelecionada] = useState<IAdminHistoricoDoacao | null>(null);
 
     useEffect(() => {
-        // Mais recente primeiro
         Promise.all([buscarHistoricoRetiradas(), buscarHistoricoDoacoes()]).then(([r, d]) => {
             setRetiradas([...r].sort((a, b) => b.dataRetirada.localeCompare(a.dataRetirada)));
             setDoacoes([...d].sort((a, b) => b.dataRecebimento.localeCompare(a.dataRecebimento)));
@@ -238,7 +235,6 @@ export const AdminHistoricoRetiradas = () => {
                 </div>
             )}
 
-            {/* Modal — retirada */}
             {retiradaSelecionada && (
                 <div className={styles.backdrop} onClick={() => setRetiradaSelecionada(null)}>
                     <div className={styles.modal} onClick={e => e.stopPropagation()}>
@@ -284,7 +280,6 @@ export const AdminHistoricoRetiradas = () => {
                 </div>
             )}
 
-            {/* Modal — doação */}
             {doacaoSelecionada && (
                 <div className={styles.backdrop} onClick={() => setDoacaoSelecionada(null)}>
                     <div className={styles.modal} onClick={e => e.stopPropagation()}>

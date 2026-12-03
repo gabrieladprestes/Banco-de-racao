@@ -4,8 +4,8 @@
     display: flex;
     flex-direction: column;
     margin: auto;
-    margin-top: 4.5rem; /* 70px */
-    margin-bottom: 3rem; /* 46px */
+    margin-top: 4.5rem;
+    margin-bottom: 3rem;
     border: 3px solid black;
     width: 40%;
     height: auto;
@@ -96,7 +96,7 @@
 #submit {
     align-self: center;
     margin-bottom: 1.5rem;
-    width: 15rem; /* 240px */
+    width: 15rem;
     height: 2.5rem;
     border-radius: 10px;
     background-color: #FA7F08;
@@ -108,6 +108,5 @@
 }
 
 #submit:hover {
-    /* transform: translateY(-7px); */
     background-color: #e97908;
 }

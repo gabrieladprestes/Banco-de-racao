@@ -5,23 +5,17 @@ import { IAdminCotaProduto } from "../interfaces/adminAtendimento.interface";
 import { IAdminSolicitacaoItem } from "../interfaces/adminSolicitacao.interface";
 import { disponivelParaLiberar } from "../utils/estoqueUtils";
 
-// As buscas usadas pelo Atendimento ficam nos services de cada assunto:
-// donatarios.service.ts, estoque.service.ts e retiradas.service.ts
 
-// Regra provisória de cota (kg por mês) até a regra oficial ser definida
 export const COTA_MENSAL_KG: Record<EspeciePet, Record<PortePet, number>> = {
     Cachorro: { Pequeno: 3, Médio: 6, Grande: 10 },
     Gato:     { Pequeno: 3, Médio: 3, Grande: 3 },
 };
 
-// Produto do estoque que cada espécie recebe
 export const PRODUTO_POR_ESPECIE: Record<EspeciePet, string> = {
     Cachorro: "RC001",
     Gato: "RG001",
 };
 
-// Cota do mês por produto. Conta o que já foi entregue e o que já está aprovado
-// (ainda não entregue) no mesmo mês, para o donatário não passar da cota com vários pedidos.
 export function calcularCotas(
     pets: IAdminPet[],
     retiradasDoMes: IAdminHistoricoRetirada[],

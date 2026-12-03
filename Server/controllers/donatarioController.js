@@ -1,4 +1,3 @@
-// Controller de donatários (Admin): pessoa física com CadÚnico, com os animais ligados pelo CPF
 const { emTransacao, semTransacao } = require("../config/database");
 const donatarioModel = require("../models/donatarioModel");
 const pessoaModel = require("../models/pessoaModel");
@@ -52,7 +51,6 @@ async function atualizar(req, resp) {
 
         await emTransacao(async request => {
             if (!(await pessoaModel.atualizarUsuario(request, id, pessoa))) throw naoEncontrado("Donatário não encontrado.");
-            // O CPF não muda: os animais estão ligados a ele
             await pessoaModel.atualizarFisico(request, id, nascimento, nis);
         });
 
@@ -72,7 +70,6 @@ async function excluir(req, resp) {
             const qtd = await agendamentoModel.contarDoUsuario(request, id);
             if (qtd > 0) throw conflito(`Não é possível excluir: o donatário tem ${qtd} agendamento(s) no histórico.`);
 
-            // Ordem das chaves estrangeiras: Foto -> Animal -> Fisico -> Usuario
             const animaisExcluidos = await animalModel.excluirDoCpf(request, doc);
             await pessoaModel.excluirFisico(request, id);
             await pessoaModel.excluirUsuario(request, id);

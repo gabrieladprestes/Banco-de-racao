@@ -10,21 +10,11 @@ import { carregarDados } from "./dados";
 import { apiPost, usarServidor } from "./api";
 import { usuarioLogado } from "./sessao";
 
-// buscarEstoque e descartarLote usam o banco quando o servidor está configurado (ver services/api.ts).
-// As demais funções deste arquivo são a regra de estoque dos mocks (só na memória: F5 volta ao original);
-// com o servidor, a mesma regra roda em Server/rotas/adminOperacoes.js.
-//
-// Reserva: quando uma retirada é aprovada, a quantidade fica reservada para ela.
-// A reserva vale para o produto; nos lotes ela é distribuída sempre a partir do que
-// vence primeiro (redistribuirReserva), para os números fecharem mesmo que a entrega
-// saia de outro lote.
 
 export async function buscarEstoque(): Promise<IAdminEstoque[]> {
-    // Devolve uma cópia, para a tela não alterar os dados sem passar pelo service
     return structuredClone((await carregarDados()).estoque);
 }
 
-// ---- Uso interno dos services de doações e retiradas ----
 
 function itemDoEstoque(codigoProduto: string) {
     let item = mockEstoque.find(e => e.codigo === codigoProduto);
@@ -37,7 +27,6 @@ function itemDoEstoque(codigoProduto: string) {
     return item;
 }
 
-// Produto recém-cadastrado: entra no estoque sem lotes (saldo zero)
 export function incluirNoEstoque(codigoProduto: string) {
     itemDoEstoque(codigoProduto);
 }
@@ -46,8 +35,6 @@ function redistribuirReserva(item: IAdminEstoque, total: number) {
     distribuirReserva(item.lotes, total);
 }
 
-// Descarte de lote vencido: zera o saldo e marca a data. O lote continua na lista
-// (com o banco, o descarte deve virar uma movimentação, para o histórico do lote ficar guardado).
 export async function descartarLote(codigoProduto: string, loteInterno: string) {
     if (usarServidor) {
         const r = await apiPost<{ quantidade: number }>(`/admin/lotes/${Number(somenteDigitos(loteInterno))}/descarte`, { responsavel: usuarioLogado });
@@ -65,7 +52,6 @@ export async function descartarLote(codigoProduto: string, loteInterno: string) 
     return quantidade;
 }
 
-// Disponível para novas aprovações: lotes válidos menos o que já está reservado
 export function disponivelProduto(codigoProduto: string) {
     const item = mockEstoque.find(e => e.codigo === codigoProduto);
     return item ? disponivelParaLiberar(item.lotes) : 0;
@@ -84,7 +70,6 @@ export function liberarReserva(codigoProduto: string, quantidade: number) {
     redistribuirReserva(item, Math.max(totalReservado(item.lotes) - quantidade, 0));
 }
 
-// Próximo lote interno do tipo (L007, M004...). A numeração é única no estoque todo.
 function proximoLoteInterno(tipo: string) {
     const prefixo = prefixoLote(tipo);
     const numeros = mockEstoque
@@ -94,8 +79,6 @@ function proximoLoteInterno(tipo: string) {
     return `${prefixo}${String(Math.max(0, ...numeros) + 1).padStart(3, "0")}`;
 }
 
-// Entrada no estoque. Mesmo lote do fabricante + mesma validade soma no lote interno existente;
-// caso contrário, gera um lote interno novo. Devolve o lote interno usado.
 export function entradaEstoque(codigoProduto: string, loteFabricante: string, validade: string, quantidade: number) {
     const item = itemDoEstoque(codigoProduto);
     const reservado = totalReservado(item.lotes);
@@ -114,12 +97,10 @@ export function entradaEstoque(codigoProduto: string, loteFabricante: string, va
     return resultado;
 }
 
-// Quanto uma retirada aprovada pode levar: o disponível + a reserva que já é dela
 export function disponivelParaEntrega(codigoProduto: string, reservaPropria: number) {
     return disponivelProduto(codigoProduto) + reservaPropria;
 }
 
-// Confere se a saída pode ser feita dos lotes escolhidos (sem alterar nada)
 export function validarSaida(codigoProduto: string, lotes: IAdminLoteEntregue[], reservaPropria: number) {
     const item = itemDoEstoque(codigoProduto);
     const vistos = new Set<string>();
@@ -134,7 +115,6 @@ export function validarSaida(codigoProduto: string, lotes: IAdminLoteEntregue[],
             throw new Error(`${item.nome}: o lote ${lote.lote} só tem ${lote.saldoEstoque} em estoque.`);
         }
     }
-    // Não pode consumir a reserva de outras retiradas aprovadas
     const total = lotes.reduce((acc, l) => acc + l.quantidade, 0);
     const limite = disponivelParaEntrega(codigoProduto, reservaPropria);
     if (total > limite) {
@@ -142,7 +122,6 @@ export function validarSaida(codigoProduto: string, lotes: IAdminLoteEntregue[],
     }
 }
 
-// Baixa nos lotes escolhidos: libera a reserva desta retirada e tira dos lotes
 export function baixaEstoque(codigoProduto: string, lotes: IAdminLoteEntregue[], reservaPropria: number) {
     validarSaida(codigoProduto, lotes, reservaPropria);
     const item = itemDoEstoque(codigoProduto);
@@ -156,7 +135,6 @@ export function baixaEstoque(codigoProduto: string, lotes: IAdminLoteEntregue[],
     return usados;
 }
 
-// ---- Dados de teste: a reserva inicial é a soma das retiradas já aprovadas ----
 (function inicializarReservas() {
     const reservaPorProduto = new Map<string, number>();
     mockSolicitacoesRetirada

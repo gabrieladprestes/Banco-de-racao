@@ -2,9 +2,6 @@ import { IAdminEstoque, IAdminEstoqueLote } from "../../interfaces/adminEstoque.
 import { dataRelativa } from "../../utils/dateUtils";
 import { mockProdutos } from "./produtos.mock";
 
-// lote = interno (gerado pelo sistema) · loteFabricante = o da embalagem (opcional)
-// saldoReservado começa em 0: estoque.service calcula a reserva a partir das retiradas aprovadas
-// Validades relativas a hoje, para sempre existir lote bom, vencendo (até 30 dias) e vencido
 const lotesPorProduto: Record<string, IAdminEstoqueLote[]> = {
     RC001: [
         { lote: "L001", loteFabricante: "PD2409A",  saldoEstoque: 45, saldoReservado: 0, validade: dataRelativa(120) },
@@ -23,7 +20,6 @@ const lotesPorProduto: Record<string, IAdminEstoqueLote[]> = {
     PG001: [{ lote: "P002",                             saldoEstoque: 12, saldoReservado: 0,  validade: dataRelativa(5)   }],
 };
 
-// Nome e tipo vêm do cadastro de produtos, para não divergirem
 export const mockEstoque: IAdminEstoque[] = mockProdutos.map(p => ({
     id: p.id,
     codigo: p.codigo,
@@ -33,7 +29,6 @@ export const mockEstoque: IAdminEstoque[] = mockProdutos.map(p => ({
     lotes: lotesPorProduto[p.codigo] ?? [],
 }));
 
-// Lote do fabricante de um lote interno (usado para montar o histórico dos mocks)
 export function loteFabricanteDe(loteInterno: string) {
     return mockEstoque.flatMap(e => e.lotes).find(l => l.lote === loteInterno)?.loteFabricante;
 }

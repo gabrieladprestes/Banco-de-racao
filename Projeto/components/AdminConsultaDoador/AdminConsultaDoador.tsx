@@ -21,7 +21,6 @@ interface IFiltro {
 }
 const FILTRO_INICIAL: IFiltro = { busca: "", tipo: "" };
 
-// Nome, CPF/CNPJ (com ou sem pontuação) ou código
 function filtrar(lista: IAdminDoador[], f: IFiltro) {
     const termo = f.busca.trim().toLowerCase();
     const digitos = somenteDigitos(f.busca);
@@ -43,17 +42,14 @@ export function AdminConsultaDoador() {
     const [campos, setCampos] = useState<IFiltro>(FILTRO_INICIAL);
     const [filtro, setFiltro] = useState<IFiltro>(FILTRO_INICIAL);
 
-    // Histórico de doações de um doador
     const [historico, setHistorico] = useState<IAdminDoador | null>(null);
 
-    // Modal de cadastro/edição (editando = null: doador novo)
     const [modalAberto, setModalAberto] = useState(false);
     const [editando, setEditando] = useState<IAdminDoador | null>(null);
     const [form, setForm] = useState<IAdminDoadorForm>(DOADOR_VAZIO);
     const [erro, setErro] = useState("");
     const [salvando, setSalvando] = useState(false);
 
-    // Confirmação de excluir
     const [paraExcluir, setParaExcluir] = useState<IAdminDoador | null>(null);
     const [erroExcluir, setErroExcluir] = useState("");
     const [excluindo, setExcluindo] = useState(false);
@@ -82,7 +78,6 @@ export function AdminConsultaDoador() {
         setFiltro(FILTRO_INICIAL);
     }
 
-    // ---- Modal ----
     function abrirNovo() {
         setEditando(null);
         setForm(DOADOR_VAZIO);
@@ -106,7 +101,6 @@ export function AdminConsultaDoador() {
         setForm(f => ({ ...f, ...c }));
     }
 
-    // Trocar PF/PJ limpa o documento (CPF e CNPJ têm tamanhos diferentes)
     function trocarTipo(tipoPessoa: TipoPessoa) {
         if (tipoPessoa !== form.tipoPessoa) alterarForm({ tipoPessoa, documento: "" });
     }
@@ -132,7 +126,6 @@ export function AdminConsultaDoador() {
         }
     }
 
-    // ---- Excluir ----
     function pedirExclusao(d: IAdminDoador) {
         setErroExcluir("");
         setParaExcluir(d);
@@ -254,7 +247,6 @@ export function AdminConsultaDoador() {
                 </table>
             </div>
 
-            {/* Histórico de doações */}
             {historico && (
                 <div className={styles.backdrop} onClick={() => setHistorico(null)}>
                     <div className={styles.modal} onClick={e => e.stopPropagation()}>
@@ -290,7 +282,6 @@ export function AdminConsultaDoador() {
                 </div>
             )}
 
-            {/* Modal de cadastro / edição */}
             {modalAberto && (
                 <div className={styles.backdrop} onClick={fecharModal}>
                     <form className={styles.modal} onClick={e => e.stopPropagation()} onSubmit={salvar} noValidate>
@@ -381,7 +372,6 @@ export function AdminConsultaDoador() {
                 </div>
             )}
 
-            {/* Confirmação de excluir */}
             {paraExcluir && (
                 <div className={styles.backdrop} onClick={() => !excluindo && setParaExcluir(null)}>
                     <div

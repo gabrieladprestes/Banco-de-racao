@@ -7,8 +7,8 @@ export interface IAdminPet {
     id: number;
     nome: string;
     especie: EspeciePet;
-    porte: PortePet;            // usado na cota; gato sem porte no banco vem como "Pequeno"
-    porteInformado?: boolean;   // false quando o banco não tem porte (undefined = informado)
+    porte: PortePet;
+    porteInformado?: boolean;
     idade?: IdadePet | null;
     sexo?: SexoPet | null;
     castrado?: boolean | null;
@@ -26,12 +26,11 @@ export interface IAdminDonatario {
     email?: string;
     cep?: string;
     cadUnico?: string;
-    dataNascimento?: string;    // AAAA-MM-DD
+    dataNascimento?: string;
     foto?: string;
     pets: IAdminPet[];
 }
 
-// ---- Formulários do cadastro (Consulta de Donatários) ----
 
 export interface IAdminDonatarioForm {
     nome: string;
@@ -43,7 +42,6 @@ export interface IAdminDonatarioForm {
     cep: string;
 }
 
-// "" = não informado
 export interface IAdminPetForm {
     nome: string;
     especie: EspeciePet | "";

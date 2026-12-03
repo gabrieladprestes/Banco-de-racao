@@ -17,7 +17,6 @@
     padding: 20px;
 }
 
-/* Em telas menores a tabela rola para o lado, sem alargar a página */
 .table_scroll {
     overflow-x: auto;
 }

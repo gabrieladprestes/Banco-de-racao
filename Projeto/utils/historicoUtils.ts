@@ -10,16 +10,12 @@ export const filtroVazio: IHistoryFilter = {
     quantidade: "",
 };
 
-// Quantos campos do filtro estão preenchidos (para mostrar no botão do filtro)
 export const contarFiltrosAtivos = (filtro: IHistoryFilter) =>
     Object.values(filtro).filter((valor) => valor.trim() !== "").length;
 
-// Categorias diferentes que existem nos dados, para montar as opções do filtro
 export const categoriasDoHistorico = (dados: IHistoryTableData[]) =>
     [...new Set(dados.map((item) => item.Categoria).filter((c): c is string => !!c))].sort();
 
-// Busca o histórico no servidor. Nunca lança erro: devolve a lista (ou vazia) e a mensagem de erro,
-// assim a tabela não quebra quando o servidor está fora do ar ou responde com erro.
 export async function buscarHistorico(caminho: string, mensagemErro: string) {
     try {
         const resp = await fetch(caminho, { cache: "no-store", headers: cabecalhosApi() });
@@ -35,7 +31,6 @@ export async function buscarHistorico(caminho: string, mensagemErro: string) {
     }
 }
 
-// Aplica o filtro: cada campo preenchido precisa bater; campos vazios são ignorados
 export function filtrarHistorico(dados: IHistoryTableData[], filtro: IHistoryFilter) {
     const lote = filtro.lote.trim().toLowerCase();
     const quantidade = filtro.quantidade.trim();

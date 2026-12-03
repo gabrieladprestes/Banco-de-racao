@@ -1,11 +1,8 @@
-// Model de Animal e Foto
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 
-// A tabela Foto (do cadastro de pet do site) pode ainda não existir em quem rodou um script antigo
 const SE_TEM_FOTO = "IF OBJECT_ID('Foto') IS NOT NULL";
 
-// Cadastro de pet do site (sem vacinado/SinPatinhas; dono fixo pelo CPF)
 async function inserirDoSite(request, a, cpfDono) {
     const result = await request()
         .input("nome", sql.VarChar(50), a.nome)
@@ -34,7 +31,6 @@ async function inserirFoto(request, idAnimal, urlFoto) {
         `);
 }
 
-// Admin: animal completo de um donatário
 async function inserir(request, cpfDono, a) {
     const r = await request()
         .input("nome", sql.VarChar(50), a.nome)
@@ -55,7 +51,6 @@ async function inserir(request, cpfDono, a) {
     return numero(r.recordset[0].Id_animal);
 }
 
-// Devolve quantas linhas mudaram (0 = não existe)
 async function atualizar(request, id, a) {
     const r = await request()
         .input("id", sql.Int, id)
@@ -76,14 +71,12 @@ async function atualizar(request, id, a) {
     return r.rowsAffected[0];
 }
 
-// Exclui o animal e as fotos dele. Devolve quantos animais foram excluídos.
 async function excluir(request, id) {
     await request().input("id", sql.Int, id).query(`${SE_TEM_FOTO} DELETE FROM Foto WHERE Id_animal = @id`);
     const r = await request().input("id", sql.Int, id).query("DELETE FROM Animal WHERE Id_animal = @id");
     return r.rowsAffected[0];
 }
 
-// Exclui todos os animais (e fotos) de um CPF. Devolve quantos animais foram excluídos.
 async function excluirDoCpf(request, cpfDono) {
     await request().input("cpf", sql.VarChar(14), cpfDono)
         .query(`${SE_TEM_FOTO} DELETE FROM Foto WHERE Id_animal IN (SELECT Id_animal FROM Animal WHERE CPF = @cpf)`);

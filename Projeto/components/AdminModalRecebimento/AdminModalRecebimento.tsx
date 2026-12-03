@@ -14,12 +14,7 @@ import { loteCorrespondente, statusValidade } from "../../utils/estoqueUtils";
 import { AdminCampoBusca, IOpcaoBusca } from "../AdminCampoBusca/AdminCampoBusca";
 import { X } from "lucide-react";
 
-// Modal de recebimento de doação (Atendimento, aba Doação).
-// Com `doacao`: recebe uma doação agendada (pode confirmar ou recusar).
-// Sem `doacao`: doação sem agendamento — o funcionário informa o doador
-// (cadastrado ou não) e os itens; o agendamento é criado na hora, já como recebido.
 
-// Linha editável do modal: o item agendado vem preenchido, os extras são adicionados pelo funcionário
 interface IItemRecebimento {
     chave: number;
     codigoProduto: string;
@@ -31,10 +26,8 @@ interface IItemRecebimento {
 
 interface Props {
     doacao?: IAdminDoacaoAgendada;
-    // Sem agendamento: doador já escolhido no Atendimento (opcional)
     doadorInicial?: IAdminDoadorCadastro;
     onFechar: () => void;
-    // Chamado depois de confirmar ou recusar, com o texto do aviso para a tela
     onConcluido: (mensagem: string) => void;
 }
 
@@ -51,7 +44,6 @@ export function AdminModalRecebimento({ doacao, doadorInicial, onFechar, onConcl
     const [erro, setErro] = useState("");
     const [salvando, setSalvando] = useState(false);
 
-    // Doador da doação sem agendamento
     const [doadores, setDoadores] = useState<IAdminDoadorCadastro[]>([]);
     const [cadastrado, setCadastrado] = useState(true);
     const [doadorId, setDoadorId] = useState(doadorInicial ? String(doadorInicial.id) : "");
@@ -90,7 +82,6 @@ export function AdminModalRecebimento({ doacao, doadorInicial, onFechar, onConcl
         return estoque.find(e => e.codigo === codigo)?.lotes ?? [];
     }
 
-    // Sugestões: lotes do fabricante já existentes para o produto (fora os vencidos)
     function opcoesLote(codigo: string): IOpcaoBusca[] {
         return lotesDoProduto(codigo)
             .filter(l => l.loteFabricante && statusValidade(l.validade) !== "vencido")
@@ -101,13 +92,11 @@ export function AdminModalRecebimento({ doacao, doadorInicial, onFechar, onConcl
             }));
     }
 
-    // Ao escolher um lote existente, a validade vem junto
     function escolherLote(chave: number, codigo: string, opcao: IOpcaoBusca) {
         const lote = lotesDoProduto(codigo).find(l => l.loteFabricante === opcao.valor);
         alterarItem(chave, { loteFabricante: opcao.valor, validade: lote?.validade ?? "" });
     }
 
-    // Prévia do lote interno: soma num existente ou um novo será gerado
     function previaLoteInterno(item: IItemRecebimento) {
         const existente = loteCorrespondente(lotesDoProduto(item.codigoProduto), item.loteFabricante, item.validade);
         if (existente) return `Soma ao lote interno ${existente.lote}`;
@@ -268,7 +257,6 @@ export function AdminModalRecebimento({ doacao, doadorInicial, onFechar, onConcl
                                         onChange={e => alterarItem(item.chave, { codigoProduto: e.target.value, loteFabricante: "", validade: "" })}
                                     >
                                         <option value="">Selecione o produto</option>
-                                        {/* Produto desativado não aparece no recebimento */}
                                         {produtos.filter(p => p.ativo || p.codigo === item.codigoProduto).map(p => (
                                             <option key={p.codigo} value={p.codigo}>{p.nome}</option>
                                         ))}

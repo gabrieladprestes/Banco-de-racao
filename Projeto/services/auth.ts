@@ -1,6 +1,3 @@
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/app/lib/auth.ts)
-// Guarda o usuário logado no navegador. Usado pelo ModalLogin da NavBar.
-
 const CHAVE = 'usuario_logado';
 
 export interface UsuarioLogado {

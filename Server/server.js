@@ -1,5 +1,4 @@
-// Inicia a API. Na hospedagem (Azure) a porta vem da variável PORT; no PC é 3010.
-require("./config/database"); // carrega o .env antes de tudo
+require("./config/database");
 const app = require("./app");
 
 const port = process.env.PORT || 3010;
