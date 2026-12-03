@@ -1,4 +1,3 @@
-
 import styles from "./RacaoCard.module.css";
 
 type RacaoCardProps = {
@@ -15,7 +14,6 @@ export default function RacaoCard({
   quant,
   disponivelRetirada = "5 kg",
   agendamentoDisponivel = true,
-  // ?tipo=racao: a tela de agendamento já abre com "Ração" selecionado
   link = "../AgendarRetirada?tipo=racao",
   textoBotao = "Agendar retirada de ração",
 }: RacaoCardProps) {

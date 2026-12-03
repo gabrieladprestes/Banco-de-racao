@@ -1,6 +1,3 @@
-// Controller de animais
-//   Site:  POST /cadastrarPet (com foto)
-//   Admin: POST /admin/donatarios/:id/animais, PUT /admin/animais/:id, DELETE /admin/animais/:id
 const { emTransacao, semTransacao } = require("../config/database");
 const animalModel = require("../models/animalModel");
 const pessoaModel = require("../models/pessoaModel");

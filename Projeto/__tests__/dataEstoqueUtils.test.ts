@@ -1,5 +1,3 @@
-// Testes das datas (utils/dateUtils.ts) e das regras de estoque (utils/estoqueUtils.ts).
-// O relógio é fixado em 02/12/2026 para os resultados não dependerem do dia em que o teste roda.
 import { diasAte, formatarData, getTodayDate, paraISO, parseDataLocal } from "@/utils/dateUtils";
 import {
     distribuirReserva, disponivelParaLiberar, loteCorrespondente, prefixoLote, statusValidade, sugerirLotesSaida, textoPrazo,
@@ -8,7 +6,7 @@ import { IAdminEstoqueLote } from "@/interfaces/adminEstoque.interface";
 
 beforeAll(() => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 11, 2, 10, 0, 0)); // 02/12/2026 10h, horário local
+    jest.setSystemTime(new Date(2026, 11, 2, 10, 0, 0));
 });
 afterAll(() => jest.useRealTimers());
 
@@ -49,8 +47,8 @@ describe("validade dos lotes", () => {
 describe("saída de estoque", () => {
     const lotes = [
         lote("L003", "2027-05-01", 10),
-        lote("L001", "2026-11-01", 50),   // vencido: nunca sai
-        lote("L002", "2026-12-20", 4),    // vence primeiro
+        lote("L001", "2026-11-01", 50),
+        lote("L002", "2026-12-20", 4),
     ];
 
     test("sugere começar pelo lote que vence primeiro, pulando vencidos", () => {

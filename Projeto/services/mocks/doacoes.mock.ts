@@ -6,7 +6,6 @@ import { doadorPorId } from "./doadores.mock";
 import { produtoPorCodigo } from "./produtos.mock";
 import { loteFabricanteDe } from "./estoque.mock";
 
-// [código do produto, lote, quantidade]
 type ItemCurto = [string, string, number];
 
 function item([codigo, lote, quantidade]: ItemCurto): IAdminHistoricoItem {
@@ -27,7 +26,6 @@ function recebida(id: number, doadorId: number, itens: ItemCurto[], dataRecebime
     };
 }
 
-// Histórico: doações já recebidas
 export const mockHistoricoDoacoes: IAdminHistoricoDoacao[] = [
     recebida(1,  1,  [["RC001", "L001", 10]],                        dataRelativa(-190), "Ana Paula"),
     recebida(2,  2,  [["RG001", "L004", 20]],                        dataRelativa(-175), "João Carlos"),
@@ -52,14 +50,11 @@ function proposta(
     return { id, codigoAgendamento: `AG-2026-${String(id).padStart(3, "0")}`, doadorId, codigoProduto, quantidade, dataProposta, status };
 }
 
-// Propostas de doação ainda não recebidas
 export const mockSolicitacoesDoacao: IAdminSolicitacaoDoacao[] = [
-    // Aguardando análise (Gerenciar Agendas)
     proposta(11, 1,  "RC001", 10, dataRelativa(2), "pendente"),
     proposta(12, 2,  "RG001", 20, dataRelativa(3), "pendente"),
     proposta(13, 7,  "RG001", 30, dataRelativa(7), "pendente"),
     proposta(14, 8,  "RG001", 6,  dataRelativa(1), "recusado"),
-    // Aprovadas: aparecem no Calendário, no Atendimento e na Agenda do Dashboard
     proposta(15, 3,  "RC001", 5,  dataRelativa(-2), "aprovado"),
     proposta(16, 4,  "RG001", 8,  dataRelativa(0),  "aprovado"),
     proposta(17, 5,  "RC001", 50, dataRelativa(1),  "aprovado"),

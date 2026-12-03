@@ -23,8 +23,6 @@ export default function AgendarRetirada({
         { id: 2, value: "petisco", text: "Petisco"}
     ];
 
-    // Tipo escolhido no Catálogo de Produtos (?tipo=racao ou ?tipo=petisco).
-    // Só aceita valores que existem no select; qualquer outro fica sem seleção.
     const { tipo } = use(searchParams)
     const tipoInicial = typeof tipo === "string" && tipoProdutoOptions.some((opcao) => opcao.value === tipo) ? tipo : ""
 
@@ -65,7 +63,6 @@ export default function AgendarRetirada({
                             const data = await response.json().catch(() => null);
 
                             if (!response.ok) {
-                                // Mostra o motivo que o servidor mandou (ex.: "Selecione o tipo de produto.")
                                 alert(data?.erro ?? "Erro ao realizar o agendamento.");
                                 return;
                             }

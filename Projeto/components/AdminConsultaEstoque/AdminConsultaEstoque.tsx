@@ -30,7 +30,6 @@ const ehFiltroSituacao = (valor: string | null): valor is FiltroSituacao =>
 
 const plural = (n: number, singular: string, pluralTexto: string) => `${n} ${n === 1 ? singular : pluralTexto}`;
 
-// Etiquetas da coluna Situação: um produto pode ter mais de uma ao mesmo tempo
 function etiquetasSituacao(s: ISituacaoEstoque, unidade: string) {
     const etiquetas: { texto: string; classe: string }[] = [];
     if (s.semEstoque) etiquetas.push({ texto: "Sem estoque", classe: styles.badgeSemEstoque });
@@ -74,14 +73,12 @@ export const AdminConsultaEstoque = () => {
     const [resultado, setResultado] = useState<IAdminEstoque[]>([]);
     const [carregando, setCarregando] = useState(true);
     const [produtoSelecionado, setProdutoSelecionado] = useState<IAdminEstoque | null>(null);
-    // Descarte: o lote escolhido só tem o saldo zerado depois da confirmação
     const [loteParaDescartar, setLoteParaDescartar] = useState<IAdminEstoqueLote | null>(null);
     const [descartando, setDescartando] = useState(false);
     const [erroDescarte, setErroDescarte] = useState("");
     const [avisoLotes, setAvisoLotes] = useState("");
 
     useEffect(() => {
-        // Os cards do Dashboard abrem a tela já filtrada: /Admin/ConsultaEstoque?situacao=vencido
         const situacaoInicial = new URLSearchParams(window.location.search).get("situacao");
         const situacao = ehFiltroSituacao(situacaoInicial) ? situacaoInicial : "";
         buscarEstoque().then(dados => {
@@ -126,7 +123,6 @@ export const AdminConsultaEstoque = () => {
         setErroDescarte("");
         try {
             const quantidade = await descartarLote(produtoSelecionado.codigo, loteParaDescartar.lote);
-            // Recarrega e atualiza a tabela (mantendo os filtros aplicados) e o modal
             const dados = await buscarEstoque();
             setEstoque(dados);
             setResultado(atual => atual.map(i => dados.find(d => d.id === i.id) ?? i));
@@ -140,7 +136,6 @@ export const AdminConsultaEstoque = () => {
         }
     }
 
-    // Lotes do modal: o que vence primeiro em cima (mesma ordem da entrega no Atendimento)
     const lotesOrdenados = produtoSelecionado
         ? [...produtoSelecionado.lotes].sort((a, b) => a.validade.localeCompare(b.validade))
         : [];
@@ -214,7 +209,6 @@ export const AdminConsultaEstoque = () => {
                             </tr>
                         )}
                         {resultado.map(item => {
-                            // Mesma regra em todas as telas: lotes dentro da validade, menos o reservado
                             const disponivel = disponivelParaLiberar(item.lotes);
                             const u = item.unidade;
                             return (

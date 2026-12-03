@@ -1,4 +1,3 @@
-// Controller do recibo do site: GET /recibo/:id?tipo=Doacao|Retirada
 const { semTransacao } = require("../config/database");
 const reciboModel = require("../models/reciboModel");
 

@@ -1,8 +1,3 @@
-// Cria as tabelas e os dados iniciais num banco VAZIO do Azure, rodando os dois scripts em ordem:
-//   1. Script_banco_racao.sql   (sem o CREATE DATABASE: no Azure o banco é criado pelo portal)
-//   2. Alteracoes_admin.sql     (sem o USE; separado nos GO, como o SSMS faz)
-//
-// Uso (dentro da pasta Server, com o .env preenchido):  npm run criar-banco
 const fs = require("fs");
 const path = require("path");
 const { conectar } = require("../config/database.js");
@@ -14,7 +9,6 @@ if (!process.env.DB_SERVER) {
 
 const ler = arquivo => fs.readFileSync(path.join(__dirname, arquivo), "utf8");
 
-// Separa o script nos "GO" e tira o que o Azure SQL não aceita (CREATE DATABASE e USE)
 function blocos(texto) {
     return texto
         .split(/^\s*GO\s*$/im)
@@ -29,7 +23,6 @@ function blocos(texto) {
 (async () => {
     const cn = await conectar();
 
-    // Proteção: não roda de novo num banco que já tem as tabelas (duplicaria os dados de exemplo)
     const existe = await cn.request().query("SELECT OBJECT_ID('Usuario') AS Id");
     if (existe.recordset[0].Id !== null) {
         console.error("O banco já tem a tabela Usuario: nada foi feito.");

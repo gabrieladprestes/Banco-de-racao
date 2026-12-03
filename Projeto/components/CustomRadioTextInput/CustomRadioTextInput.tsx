@@ -12,8 +12,6 @@ interface CustomRadioTextInputProps {
     maxLength?: number;
 }
 
-// Radio com um campo de texto que só fica habilitado quando a primeira opção está marcada.
-// O texto fica no campo "<name>_texto" do Formik (ex.: microchipado -> microchipado_texto).
 export const CustomRadioTextInput = (props: CustomRadioTextInputProps) => {
     const { values, setFieldValue } = useFormikContext<Record<string, string>>();
     const isFirstSelected = values[props.name] === props.firstValue;

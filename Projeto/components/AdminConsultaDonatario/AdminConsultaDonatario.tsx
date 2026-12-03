@@ -25,7 +25,6 @@ interface IFiltro {
 }
 const FILTRO_INICIAL: IFiltro = { busca: "", pets: "" };
 
-// Nome, CPF, CadÚnico (com ou sem pontuação) ou código
 function filtrar(lista: IAdminDonatario[], f: IFiltro) {
     const termo = f.busca.trim().toLowerCase();
     const digitos = somenteDigitos(f.busca);
@@ -39,7 +38,6 @@ function filtrar(lista: IAdminDonatario[], f: IFiltro) {
     );
 }
 
-// Pet como aparece no modal. id = já está no banco; sem id = novo, ainda não salvo.
 interface IPetNaTela {
     chave: string;
     id?: number;
@@ -71,16 +69,14 @@ export function AdminConsultaDonatario() {
     const [campos, setCampos] = useState<IFiltro>(FILTRO_INICIAL);
     const [filtro, setFiltro] = useState<IFiltro>(FILTRO_INICIAL);
 
-    // Modal de cadastro/edição (editando = null: donatário novo)
     const [modalAberto, setModalAberto] = useState(false);
     const [editando, setEditando] = useState<IAdminDonatario | null>(null);
     const [form, setForm] = useState<IAdminDonatarioForm>(DONATARIO_VAZIO);
     const [pets, setPets] = useState<IPetNaTela[]>([]);
-    const [petAberto, setPetAberto] = useState<string | null>(null); // chave do pet em edição, ou "novo"
+    const [petAberto, setPetAberto] = useState<string | null>(null);
     const [erro, setErro] = useState("");
     const [salvando, setSalvando] = useState(false);
 
-    // Confirmação de excluir
     const [paraExcluir, setParaExcluir] = useState<IAdminDonatario | null>(null);
     const [erroExcluir, setErroExcluir] = useState("");
     const [excluindo, setExcluindo] = useState(false);
@@ -104,13 +100,11 @@ export function AdminConsultaDonatario() {
         setTimeout(() => setMensagem(""), 6000);
     }
 
-    // ---- Filtros ----
     function limpar() {
         setCampos(FILTRO_INICIAL);
         setFiltro(FILTRO_INICIAL);
     }
 
-    // ---- Modal ----
     function abrirNovo() {
         setEditando(null);
         setForm(DONATARIO_VAZIO);
@@ -138,7 +132,6 @@ export function AdminConsultaDonatario() {
         setForm(f => ({ ...f, ...c }));
     }
 
-    // ---- Pets dentro do modal ----
     function aplicarPet(petForm: IAdminPetForm) {
         if (petAberto === "novo") {
             setPets(lista => [...lista, { chave: novaChave(), form: petForm, removido: false }]);
@@ -148,7 +141,6 @@ export function AdminConsultaDonatario() {
         setPetAberto(null);
     }
 
-    // Pet novo (ainda não salvo) sai da lista; pet do banco fica marcado e só é excluído no Salvar
     function removerPet(pet: IPetNaTela) {
         setErro("");
         if (pet.id === undefined) setPets(lista => lista.filter(p => p.chave !== pet.chave));
@@ -182,14 +174,12 @@ export function AdminConsultaDonatario() {
             await recarregar();
         } catch (e) {
             setErro((e as Error).message);
-            // Na edição, parte pode ter sido gravada antes do erro: recarrega a lista
             if (editando) recarregar();
         } finally {
             setSalvando(false);
         }
     }
 
-    // ---- Excluir ----
     function pedirExclusao(d: IAdminDonatario) {
         setErroExcluir("");
         setParaExcluir(d);
@@ -312,7 +302,6 @@ export function AdminConsultaDonatario() {
                 </table>
             </div>
 
-            {/* Modal de cadastro / edição */}
             {modalAberto && (
                 <div className={styles.backdrop} onClick={fecharModal}>
                     <form className={styles.modal} onClick={e => e.stopPropagation()} onSubmit={salvar} noValidate>
@@ -463,7 +452,6 @@ export function AdminConsultaDonatario() {
                 </div>
             )}
 
-            {/* Confirmação de excluir */}
             {paraExcluir && (
                 <div className={styles.backdrop} onClick={() => !excluindo && setParaExcluir(null)}>
                     <div

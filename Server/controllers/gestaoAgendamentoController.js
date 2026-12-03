@@ -1,8 +1,3 @@
-// Controller da tela Gerenciar Agendas (Admin): aprovar, recusar, reabrir e cancelar agendamentos
-//
-// Situação (Status) do agendamento:
-//   pendente -> aprovado -> entregue (retirada) / recebido (doação)
-//   pendente -> recusado      aprovado -> cancelado (retirada não entregue)
 const { emTransacao } = require("../config/database");
 const agendamentoModel = require("../models/agendamentoModel");
 const loteModel = require("../models/loteModel");
@@ -10,7 +5,6 @@ const { invalido, conflito, responderErro } = require("../utils/erros");
 const { idDaUrl, data, texto, quantidadePositiva, hoje } = require("../utils/validacao");
 const { produtoPorCodigo, buscarAgendamento, exigirStatus } = require("./ajudantes");
 
-// Aprova com a data. Retirada: com os itens, que passam a reservar o estoque.
 async function aprovar(req, resp) {
     try {
         const id = idDaUrl(req);
@@ -49,7 +43,6 @@ async function aprovar(req, resp) {
     }
 }
 
-// Recusa exige motivo. Pendente (Gerenciar Agendas) ou doação aprovada recusada no recebimento.
 async function recusar(req, resp) {
     try {
         const id = idDaUrl(req);
@@ -65,8 +58,6 @@ async function recusar(req, resp) {
     }
 }
 
-// Volta para pendente (aprovado ou recusado). Retirada aprovada devolve a reserva sozinha,
-// porque a reserva é calculada só das retiradas com situação "aprovado".
 async function reabrir(req, resp) {
     try {
         const id = idDaUrl(req);
@@ -81,7 +72,6 @@ async function reabrir(req, resp) {
     }
 }
 
-// Retirada aprovada que não vai ser entregue
 async function cancelar(req, resp) {
     try {
         const id = idDaUrl(req);

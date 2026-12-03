@@ -1,4 +1,3 @@
-// Testes do filtro e da busca do histórico (utils/historicoUtils.ts)
 import {
     buscarHistorico, categoriasDoHistorico, contarFiltrosAtivos, filtrarHistorico, filtroVazio,
 } from "@/utils/historicoUtils";

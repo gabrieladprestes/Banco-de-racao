@@ -1,9 +1,6 @@
-// Model de Agendamento e Agendamento_item
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 
-// Site: cria só o agendamento, que nasce "pendente" (valor padrão da coluna Status, do Alteracoes_admin.sql).
-// O resto é feito pelo atendente no Admin (aprovar -> itens; entregar/receber -> movimentação e lotes).
 async function criar(request, dataAgendada, tipo, idUsuario) {
     const resultado = await request()
         .input("dataAgendada", sql.Date, dataAgendada)
@@ -53,7 +50,6 @@ async function inserirItem(request, id, idProduto, quantidade) {
         .query("INSERT INTO Agendamento_item (Id_agendamento, Id_produto, Quantidade) VALUES (@id, @prod, @qtd)");
 }
 
-// Itens pedidos/aprovados, com o código e o nome do produto
 async function itensComProduto(request, id) {
     const r = await request().input("id", sql.Int, id).query(`
         SELECT i.Id_produto, i.Quantidade, p.Codigo, p.Nome, p.Tipo
@@ -62,7 +58,6 @@ async function itensComProduto(request, id) {
     return r.recordset;
 }
 
-// Quantos agendamentos a pessoa tem (com agendamento, não pode excluir)
 async function contarDoUsuario(request, idUsuario) {
     const r = await request()
         .input("id", sql.Int, idUsuario)
@@ -70,7 +65,6 @@ async function contarDoUsuario(request, idUsuario) {
     return numero(r.recordset[0].Qtd);
 }
 
-// Doação no balcão: o agendamento já nasce recebido
 async function inserirBalcao(request, { data, idUsuario, observacao, nome, documento, telefone }) {
     const r = await request()
         .input("data", sql.Date, data)

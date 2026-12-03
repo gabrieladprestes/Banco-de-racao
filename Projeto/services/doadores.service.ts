@@ -5,16 +5,7 @@ import { mockDoadores } from "./mocks/doadores.mock";
 import { mockHistoricoDoacoes, mockSolicitacoesDoacao } from "./mocks/doacoes.mock";
 import { apiDelete, apiGet, apiPost, apiPut, dataDoBanco, usarServidor } from "./api";
 
-// CRUD de doadores. Com o servidor configurado (ver services/api.ts) tudo vai para o banco:
-//
-//   GET    /admin/doadores       lista (com o histórico de doações)
-//   POST   /admin/doadores       cadastra pessoa física (CPF) ou jurídica (CNPJ)
-//   PUT    /admin/doadores/:id   altera os dados de contato (o CPF/CNPJ não muda)
-//   DELETE /admin/doadores/:id   exclui (se não tiver agendamentos)
-//
-// Sem servidor, as mesmas funções alteram os mocks (em memória: o F5 volta ao original).
 
-// Formato que o servidor devolve em GET /admin/doadores (nomes do banco)
 interface IDoadorBanco {
     Id_usuario: number;
     Nome: string | null;
@@ -45,18 +36,14 @@ function doBanco(d: IDoadorBanco): IAdminDoador {
         cep: d.CEP ?? "",
         endereco: d.CEP ? `CEP ${d.CEP}` : "Não informado",
         historicoDoacoes: d.Doacoes.map(doacao => ({
-            // um agendamento pode ter vários lotes: a chave junta os dois
             id: Number(doacao.Id_agendamento) * 100000 + Number(doacao.Id_lote_produto),
-            // ex.: "Ração Média 280g (Ração úmida)"
             tipo: [doacao.Produto, doacao.Peso].filter(Boolean).join(" ") + (doacao.Categoria ? ` (${doacao.Categoria})` : ""),
-            // o banco conta unidades/sacos do produto, não kg
             quantidade: Number(doacao.Quantidade ?? 0),
             data: dataDoBanco(doacao.Data_agendada),
         })),
     };
 }
 
-// Cadastro do doador + histórico de doações
 export async function listarDoadores(): Promise<IAdminDoador[]> {
     if (!usarServidor) {
         return mockDoadores.map(d => ({
@@ -76,9 +63,6 @@ export async function listarDoadores(): Promise<IAdminDoador[]> {
     return dados.map(doBanco);
 }
 
-// ---------------------------------------------------------------------------
-// Cadastro, edição e exclusão
-// ---------------------------------------------------------------------------
 
 const tipoPeloDocumento = (doc: string): TipoPessoa => (somenteDigitos(doc).length === 14 ? "PJ" : "PF");
 
@@ -88,7 +72,6 @@ export function doadorParaForm(d: IAdminDoador): IAdminDoadorForm {
     return { tipoPessoa: d.tipoPessoa, documento: d.cpfCnpj, nome: d.nome, telefone: d.telefone, email: d.email ?? "", cep: d.cep ?? "" };
 }
 
-// As mesmas regras do servidor, para avisar antes de enviar
 export function validarDoador(f: IAdminDoadorForm) {
     if (!f.nome.trim()) throw new Error(f.tipoPessoa === "PJ" ? "Informe a razão social." : "Informe o nome.");
     if (f.nome.trim().length > 100) throw new Error("O nome pode ter no máximo 100 caracteres.");
@@ -127,7 +110,6 @@ function doadorDoMock(id: number) {
     return d;
 }
 
-// Devolve o nome cadastrado
 export async function cadastrarDoador(form: IAdminDoadorForm): Promise<{ id: number; nome: string }> {
     validarDoador(form);
     if (usarServidor) {
@@ -160,7 +142,6 @@ export async function excluirDoador(id: number): Promise<void> {
         return;
     }
     const d = doadorDoMock(id);
-    // Mesma regra do servidor: quem tem agendamento no histórico não é excluído
     const agendamentos = new Set([
         ...mockSolicitacoesDoacao.filter(s => s.doadorId === id).map(s => s.codigoAgendamento),
         ...mockHistoricoDoacoes
@@ -173,11 +154,7 @@ export async function excluirDoador(id: number): Promise<void> {
     mockDoadores.splice(mockDoadores.indexOf(d), 1);
 }
 
-// ---------------------------------------------------------------------------
-// Atendimento
-// ---------------------------------------------------------------------------
 
-// Doadores cadastrados, sem o histórico
 export async function listarDoadoresCadastro(): Promise<IAdminDoadorCadastro[]> {
     if (!usarServidor) return structuredClone(mockDoadores);
     return (await listarDoadores()).map(d => ({
@@ -185,7 +162,6 @@ export async function listarDoadoresCadastro(): Promise<IAdminDoadorCadastro[]> 
     }));
 }
 
-// Busca por parte do nome ou do CPF/CNPJ (com ou sem pontuação)
 export async function buscarDoadores(termo: string): Promise<IAdminDoadorCadastro[]> {
     const nome = termo.trim().toLowerCase();
     const documento = somenteDigitos(termo);

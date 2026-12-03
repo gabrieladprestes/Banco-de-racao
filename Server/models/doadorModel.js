@@ -1,9 +1,6 @@
-// Model de doadores: pessoa jurídica, pessoa física sem CadÚnico,
-// ou qualquer pessoa que já tenha agendamento de doação
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 
-// Lista (ou só um, se idUsuario vier), já com o histórico de doações de cada um
 async function listar(request, idUsuario = null) {
     const pessoas = await request()
         .input("id", sql.Int, idUsuario)
@@ -19,7 +16,6 @@ async function listar(request, idUsuario = null) {
             ORDER BY u.Nome
         `);
 
-    // Histórico: itens das movimentações do tipo Doacao
     const doacoes = await request().query(`
         SELECT a.Id_usuario, a.Id_agendamento, a.Data_agendada,
                p.Nome AS Produto, p.Peso, p.Categoria,

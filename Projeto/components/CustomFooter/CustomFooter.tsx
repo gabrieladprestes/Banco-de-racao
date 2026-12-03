@@ -1,7 +1,3 @@
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomFooter)
-// As páginas institucionais são de outros módulos e ainda não existem aqui:
-// por enquanto levam para a Home (o caminho original está no comentário de cada link).
-
 import Link from 'next/link'
 
 export const CustomFooter = () => {
@@ -15,10 +11,10 @@ export const CustomFooter = () => {
                     <nav aria-label="Institucional">
                         <h2 className="titulo-rodape">Institucional</h2>
                         <ul className="lista-rodape">
-                            <li><Link href="/" className="link-rodape">Quem Somos</Link></li>{/* original: /sobrenos */}
-                            <li><Link href="/" className="link-rodape">Notícias e Eventos</Link></li>{/* original: /quem-somos/noticias-e-eventos */}
-                            <li><Link href="/" className="link-rodape">Seja Voluntário</Link></li>{/* original: /quem-somos/seja-voluntario */}
-                            <li><Link href="/" className="link-rodape">Perguntas Frequentes</Link></li>{/* original: /quem-somos/perguntas-frequentes */}
+                            <li><Link href="/" className="link-rodape">Quem Somos</Link></li>
+                            <li><Link href="/" className="link-rodape">Notícias e Eventos</Link></li>
+                            <li><Link href="/" className="link-rodape">Seja Voluntário</Link></li>
+                            <li><Link href="/" className="link-rodape">Perguntas Frequentes</Link></li>
                         </ul>
                     </nav>
 

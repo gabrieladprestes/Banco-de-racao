@@ -1,6 +1,5 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomAcessibilidade)
 
 import { useState, useEffect } from "react";
 import style from "./CustomAcessibilidade.module.css"

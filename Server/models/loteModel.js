@@ -1,11 +1,8 @@
-// Model de Lote_produto (estoque). Lote_produto.Quantidade é o saldo do lote.
 const { sql } = require("../config/database");
 const { numero, hoje } = require("../utils/validacao");
 
 const RETIRADA = "a.Tipo IN ('Retirada', 'Retirar')";
 
-// Saldo dentro da validade menos o que está reservado por retiradas aprovadas (menos a excluída).
-// A reserva não é gravada: é a soma dos itens das retiradas aprovadas, calculada na hora.
 async function disponivel(request, idProduto, excluirAgendamento = 0) {
     const r = await request()
         .input("id", sql.Int, idProduto)
@@ -24,7 +21,6 @@ async function disponivel(request, idProduto, excluirAgendamento = 0) {
     return Math.max(numero(Valido) - numero(Reservado), 0);
 }
 
-// Lote ativo com o mesmo lote do fabricante e a mesma validade (para somar a entrada)
 async function buscarIgual(request, idProduto, loteFabricante, validade) {
     const r = await request()
         .input("prod", sql.Int, idProduto)
@@ -59,7 +55,6 @@ async function buscarPorId(request, id) {
     return r.recordset[0];
 }
 
-// Lote de um produto específico (entrega de retirada)
 async function buscarDoProduto(request, idLote, idProduto) {
     const r = await request()
         .input("id", sql.Int, idLote)
@@ -76,7 +71,6 @@ async function baixar(request, idLote, quantidade) {
         .query("UPDATE Lote_produto SET Quantidade = Quantidade - @qtd WHERE Id_lote_produto = @id");
 }
 
-// Descarte: o saldo vai a zero e a data fica guardada
 async function zerarDescartado(request, idLote) {
     await request()
         .input("id", sql.Int, idLote)

@@ -1,4 +1,3 @@
-// Model de Produto
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 
@@ -14,7 +13,6 @@ async function codigoExiste(request, codigo) {
     return r.recordset.length > 0;
 }
 
-// Outro produto (id diferente) com o mesmo nome no mesmo tipo
 async function nomeRepetido(request, nome, tipo, idAtual = 0) {
     const r = await request()
         .input("nome", sql.VarChar(50), nome)
@@ -37,7 +35,6 @@ async function inserir(request, codigo, p) {
     return numero(r.recordset[0].Id_produto);
 }
 
-// Nome, unidade e saldo total (soma dos lotes)
 async function buscarComSaldo(request, id) {
     const r = await request().input("id", sql.Int, id).query(`
         SELECT p.Nome, p.Unidade, (SELECT ISNULL(SUM(Quantidade), 0) FROM Lote_produto WHERE Id_produto = p.Id_produto) AS Saldo
@@ -55,7 +52,6 @@ async function atualizar(request, id, p) {
         .query("UPDATE Produto SET Nome = @nome, Tipo = @tipo, Unidade = @unidade, Descricao = @descricao WHERE Id_produto = @id");
 }
 
-// Devolve quantas linhas mudaram (0 = produto não existe)
 async function alterarSituacao(request, id, ativo) {
     const r = await request()
         .input("id", sql.Int, id)

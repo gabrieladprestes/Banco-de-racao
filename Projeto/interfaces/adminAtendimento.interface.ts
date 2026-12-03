@@ -2,9 +2,9 @@ export interface IAdminCotaProduto {
     codigo: string;
     nome: string;
     cotaMensal: number;
-    retiradoMes: number;   // já entregue no mês
-    aprovadoMes: number;   // aprovado e ainda não entregue no mês
-    saldoCota: number;     // cota - retirado - aprovado
+    retiradoMes: number;
+    aprovadoMes: number;
+    saldoCota: number;
     disponivelEstoque: number;
     liberado: number;
 }

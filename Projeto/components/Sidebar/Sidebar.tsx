@@ -32,7 +32,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <Link href="/" className={styles.linkMenu} onClick={onClose}>Página Inicial</Link>
             </li>
             <li className={styles.itemMenu}>
-              {/* Páginas de outros módulos ainda não existem aqui: por enquanto levam para a Home do banco */}
               <Link href="/" className={styles.linkMenu} onClick={onClose}>Perdi meu Pet</Link>
             </li>
             <li className={styles.itemMenu}>

@@ -1,6 +1,3 @@
-// Controller dos agendamentos feitos pelo site: POST /agendarDoacao e POST /agendarRetirada
-// O agendamento nasce "pendente"; o produto escolhido no site vai para Agendamento_item,
-// que é o que a tela Gerenciar Agendas do Admin mostra.
 const { emTransacao } = require("../config/database");
 const agendamentoModel = require("../models/agendamentoModel");
 const { invalido, responderErro } = require("../utils/erros");
@@ -24,7 +21,6 @@ function opcaoDoSite(tipo, produtos) {
 
 const NOME_UNIDADE = { kg: "quilos", g: "gramas" };
 
-// Quantidade inteira maior que zero, na unidade do produto (kg para ração, g para petisco)
 function quantidadeNaUnidade(valor, unidade) {
     const n = Number(valor);
     if (String(valor ?? "").trim() === "" || !Number.isInteger(n) || n <= 0) {
@@ -33,7 +29,6 @@ function quantidadeNaUnidade(valor, unidade) {
     return n;
 }
 
-// Cria o agendamento e, se houver, o item (produto + quantidade) numa transação só
 async function criar(dataAgendada, tipo, idUsuario, codigoProduto, quantidade) {
     return emTransacao(async request => {
         const produto = codigoProduto ? await produtoPorCodigo(request, codigoProduto) : null;
@@ -43,7 +38,6 @@ async function criar(dataAgendada, tipo, idUsuario, codigoProduto, quantidade) {
     });
 }
 
-// Doação: produto (ração de cachorro, ração de gato ou petisco) e quantidade (ração em kg, petisco em g)
 async function agendarDoacao(req, resp) {
     try {
         const tipo = opcaoDoSite(req.body.tipo, PRODUTOS_DOACAO);
@@ -57,7 +51,6 @@ async function agendarDoacao(req, resp) {
     }
 }
 
-// Retirada: ração (cota calculada no Admin pelos pets) ou petisco
 async function agendarRetirada(req, resp) {
     try {
         const tipo = opcaoDoSite(req.body.tipo, PRODUTOS_RETIRADA);

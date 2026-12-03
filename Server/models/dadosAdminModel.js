@@ -1,4 +1,3 @@
-// Model da leitura geral do Admin: produtos, lotes, agendamentos, itens e movimentações (com os lotes)
 async function carregarTudo(request) {
     const [produtos, lotes, agendamentos, itens, movimentos] = await Promise.all([
         request().query(`SELECT Id_produto, Codigo, Nome, Tipo, Unidade, Descricao, Ativo, Peso, Categoria FROM Produto`),

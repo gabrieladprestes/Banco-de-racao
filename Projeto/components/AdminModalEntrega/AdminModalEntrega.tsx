@@ -10,10 +10,7 @@ import { disponivelParaLiberar, lotesParaSaida, sugerirLotesSaida, textoLoteFabr
 import { AdminCampoBusca, IOpcaoBusca } from "../AdminCampoBusca/AdminCampoBusca";
 import { X } from "lucide-react";
 
-// Modal de entrega de uma retirada aprovada.
-// Usado na lista de retiradas para entregar e no card do donatário (Atendimento).
 
-// Uma linha "lote + quantidade" dentro de um item da entrega
 interface ILinhaLote {
     chave: number;
     lote: string;
@@ -23,24 +20,20 @@ interface ILinhaLote {
 interface Props {
     saida: IAdminSaidaDoacao;
     onFechar: () => void;
-    // Chamado depois de confirmar ou cancelar, com o texto do aviso para a tela
     onConcluido: (mensagem: string) => void;
 }
 
 const lotesDe = (estoque: IAdminEstoque[], codigo: string) => estoque.find(e => e.codigo === codigo)?.lotes ?? [];
 
-// O que esta retirada pode levar: o disponível + a reserva que já é dela (o solicitado)
 const limiteDe = (estoque: IAdminEstoque[], codigo: string, solicitado: number) =>
     disponivelParaLiberar(lotesDe(estoque, codigo)) + solicitado;
 
 export function AdminModalEntrega({ saida, onFechar, onConcluido }: Props) {
     const [estoque, setEstoque] = useState<IAdminEstoque[]>([]);
-    // Linhas de lote por código de produto
     const [linhas, setLinhas] = useState<Record<string, ILinhaLote[]>>({});
     const [observacao, setObservacao] = useState("");
     const [erro, setErro] = useState("");
 
-    // Abre já com a sugestão: lotes que vencem primeiro, até completar o solicitado
     useEffect(() => {
         buscarEstoque().then(dados => {
             let chave = 0;
@@ -67,7 +60,6 @@ export function AdminModalEntrega({ saida, onFechar, onConcluido }: Props) {
         setLinhas({ ...linhas, [codigo]: linhas[codigo].filter(l => l.chave !== chave) });
     }
 
-    // Nova linha: próximo lote ainda não usado, com o que falta para completar o solicitado
     function adicionarLinha(codigo: string, solicitado: number) {
         const atuais = linhas[codigo] ?? [];
         const usados = new Set(atuais.map(l => l.lote));
@@ -84,8 +76,6 @@ export function AdminModalEntrega({ saida, onFechar, onConcluido }: Props) {
         return (linhas[codigo] ?? []).reduce((acc, l) => acc + (l.quantidade || 0), 0);
     }
 
-    // Opções de lote: só os válidos com saldo, do que vence primeiro ao último.
-    // Um lote já escolhido em outra linha do mesmo item não aparece de novo.
     function opcoesLote(codigo: string, chaveAtual: number): IOpcaoBusca[] {
         const usadosEmOutras = new Set((linhas[codigo] ?? []).filter(l => l.chave !== chaveAtual).map(l => l.lote));
         return lotesParaSaida(lotesDoProduto(codigo))
@@ -101,7 +91,6 @@ export function AdminModalEntrega({ saida, onFechar, onConcluido }: Props) {
         return lotesDoProduto(codigo).find(l => l.lote === lote)?.saldoEstoque;
     }
 
-    // Texto de conferência do lote escolhido (para bater com a etiqueta do saco)
     function infoDoLote(codigo: string, lote: string) {
         const l = lotesDoProduto(codigo).find(x => x.lote === lote);
         if (!l) return "Nenhum lote escolhido";

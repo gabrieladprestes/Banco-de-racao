@@ -1,6 +1,5 @@
 import ReciboAgendamento from "@/components/CustomRecibo/ReciboAgendamento";
 
-// Aberta pelo Histórico de Retiradas: /ReciboRetirada?id=<Id_agendamento>
 export default async function Doacao({
   searchParams,
 }: {

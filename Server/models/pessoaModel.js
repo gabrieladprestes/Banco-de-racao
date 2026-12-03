@@ -1,4 +1,3 @@
-// Model de pessoas: Usuario, Fisico (CPF) e Juridico (CNPJ)
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 
@@ -16,7 +15,6 @@ async function inserirUsuario(request, p) {
     return numero(r.recordset[0].Id_usuario);
 }
 
-// Devolve quantas linhas mudaram (0 = não existe)
 async function atualizarUsuario(request, id, p) {
     const r = await request()
         .input("id", sql.Int, id)
@@ -46,7 +44,6 @@ async function cnpjExiste(request, cnpj) {
     return r.recordset.length > 0;
 }
 
-// CPF da pessoa física (os animais ficam ligados a ele)
 async function buscarCpf(request, idUsuario) {
     const r = await request().input("id", sql.Int, idUsuario).query("SELECT CPF FROM Fisico WHERE Id_usuario = @id");
     return r.recordset[0]?.CPF;
@@ -74,7 +71,6 @@ async function inserirJuridico(request, cnpj, idUsuario) {
         .query("INSERT INTO Juridico (CNPJ, Id_usuario) VALUES (@cnpj, @id)");
 }
 
-// Exclusões na ordem das chaves estrangeiras
 async function excluirJuridico(request, idUsuario) {
     await request().input("id", sql.Int, idUsuario).query("DELETE FROM Juridico WHERE Id_usuario = @id");
 }

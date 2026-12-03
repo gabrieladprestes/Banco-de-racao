@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from "react";
@@ -17,7 +16,6 @@ export default function CatalogoRacao() {
 
   return (
     <main>
-      {/* informações de cima */}
         <section className={styles.cabecalho}>
           <h1 className={styles.titulo}>Catálogo de produtos</h1>
 
@@ -34,7 +32,6 @@ export default function CatalogoRacao() {
           </div>
         </section>
 
-      {/* seleção de categoria e produtos */}
       <section>
         <nav className={styles.linhabolhas}>
           <CategoriaBar

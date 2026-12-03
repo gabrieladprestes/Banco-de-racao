@@ -1,6 +1,5 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomHeader)
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -19,8 +18,6 @@ export const CustomHeader = ({ extraLogo, textAlt, className }: CustomHeaderProp
     const handleBusca = (e: React.FormEvent) => {
         e.preventDefault()
         const query = termo.trim()
-        // A busca agora procura nas páginas do site e nos animais: ver app/busca/page.tsx
-        // (a página /busca é do módulo da Home; ainda não existe neste projeto)
         router.push(query ? `/busca?q=${encodeURIComponent(query)}` : '/busca')
     }
 

@@ -13,22 +13,6 @@ import { mockSolicitacoesRetirada } from "./mocks/retiradas.mock";
 import { formatarDocumento, mascaraCadUnico, mascaraCep, somenteDigitos } from "../utils/textoUtils";
 import { apiDelete, apiGet, apiPost, apiPut, dataDoBanco, usarServidor } from "./api";
 
-// CRUD de donatários. Com o servidor configurado (ver services/api.ts) tudo vai para o banco:
-//
-//   GET    /admin/donatarios              lista (com os animais)
-//   POST   /admin/donatarios              cadastra pessoa + animais
-//   PUT    /admin/donatarios/:id          altera os dados (o CPF não muda)
-//   DELETE /admin/donatarios/:id          exclui (se não tiver agendamentos)
-//   POST   /admin/donatarios/:id/animais  cadastra um animal
-//   PUT    /admin/animais/:id             altera um animal
-//   DELETE /admin/animais/:id             exclui um animal
-//
-// Sem servidor, as mesmas funções alteram os mocks (em memória: o F5 volta ao original).
-
-// ---------------------------------------------------------------------------
-// Formato do banco <-> formato das telas
-// ---------------------------------------------------------------------------
-
 interface IAnimalBanco {
     Id_animal: number;
     Nome: string | null;
@@ -42,7 +26,6 @@ interface IAnimalBanco {
     SinPatinhas: string | null;
 }
 
-// O que o servidor devolve em GET /admin/donatarios (nomes das colunas do banco)
 interface IDonatarioBanco {
     Id_usuario: number;
     Nome: string | null;
@@ -55,7 +38,6 @@ interface IDonatarioBanco {
     Animais: IAnimalBanco[];
 }
 
-// O banco usa "Canino"/"Felino"; as telas usam "Cachorro"/"Gato"
 const ESPECIE: Record<string, EspeciePet> = { Canino: "Cachorro", Felino: "Gato" };
 const ESPECIE_BANCO: Record<EspeciePet, string> = { Cachorro: "Canino", Gato: "Felino" };
 const PORTES: PortePet[] = ["Pequeno", "Médio", "Grande"];
@@ -67,7 +49,6 @@ function petDoBanco(a: IAnimalBanco): IAdminPet {
         id: Number(a.Id_animal),
         nome: a.Nome ?? "(sem nome)",
         especie: ESPECIE[a.Especie!],
-        // Gato não tem porte no banco; para a cota de gato o porte não muda nada
         porte: porte ?? "Pequeno",
         porteInformado: !!porte,
         idade: IDADES.find(i => i === a.Idade) ?? null,
@@ -97,7 +78,6 @@ function doBanco(d: IDonatarioBanco): IAdminDonatario {
 const simNao = (v: "sim" | "nao" | "") => (v === "" ? null : v === "sim");
 const doSimNao = (v: boolean | null | undefined): "sim" | "nao" | "" => (v === true ? "sim" : v === false ? "nao" : "");
 
-// Corpo que o servidor espera para um animal
 function petParaBanco(p: IAdminPetForm) {
     return {
         nome: p.nome.trim(),
@@ -124,9 +104,6 @@ function donatarioParaBanco(f: IAdminDonatarioForm) {
     };
 }
 
-// ---------------------------------------------------------------------------
-// Formulários: valores iniciais e validação
-// ---------------------------------------------------------------------------
 
 export const DONATARIO_VAZIO: IAdminDonatarioForm = { nome: "", cpf: "", cadUnico: "", dataNascimento: "", telefone: "", email: "", cep: "" };
 
@@ -160,7 +137,6 @@ export function petParaForm(p: IAdminPet): IAdminPetForm {
     };
 }
 
-// As mesmas regras do servidor, para avisar antes de enviar
 export function validarDonatario(f: IAdminDonatarioForm) {
     if (!f.nome.trim()) throw new Error("Informe o nome.");
     if (f.nome.trim().length > 100) throw new Error("O nome pode ter no máximo 100 caracteres.");
@@ -183,9 +159,6 @@ export function validarPet(p: IAdminPetForm) {
     if (p.sinPatinhas.trim().length > 15) throw new Error("O SinPatinhas pode ter no máximo 15 caracteres.");
 }
 
-// ---------------------------------------------------------------------------
-// Mocks (sem servidor)
-// ---------------------------------------------------------------------------
 
 function petDoForm(id: number, p: IAdminPetForm): IAdminPet {
     return {
@@ -223,9 +196,6 @@ function donatarioDoMock(id: number) {
     return d;
 }
 
-// ---------------------------------------------------------------------------
-// CRUD
-// ---------------------------------------------------------------------------
 
 export async function listarDonatarios(): Promise<IAdminDonatario[]> {
     if (!usarServidor) return [...mockDonatarios];
@@ -259,7 +229,6 @@ export async function cadastrarDonatario(form: IAdminDonatarioForm, pets: IAdmin
     return novo;
 }
 
-// Mudanças nos pets feitas no modal de edição (só são gravadas no "Salvar")
 export interface IMudancasPets {
     novos: IAdminPetForm[];
     alterados: { id: number; form: IAdminPetForm }[];
@@ -290,7 +259,6 @@ export async function atualizarDonatario(id: number, form: IAdminDonatarioForm, 
     pets.novos.forEach(p => d.pets.push(petDoForm(proximoIdPet(), p)));
 }
 
-// Devolve quantos pets foram excluídos junto
 export async function excluirDonatario(id: number): Promise<number> {
     if (usarServidor) {
         const r = await apiDelete<{ animaisExcluidos: number }>(`/admin/donatarios/${id}`);
@@ -298,7 +266,6 @@ export async function excluirDonatario(id: number): Promise<number> {
     }
 
     const d = donatarioDoMock(id);
-    // Mesma regra do servidor: quem tem agendamento no histórico não é excluído
     const agendamentos = mockSolicitacoesRetirada.filter(s => s.donatarioId === id).length;
     if (agendamentos > 0) {
         throw new Error(`Não é possível excluir: o donatário tem ${agendamentos} agendamento(s) no histórico.`);
@@ -307,11 +274,7 @@ export async function excluirDonatario(id: number): Promise<number> {
     return d.pets.length;
 }
 
-// ---------------------------------------------------------------------------
-// Atendimento
-// ---------------------------------------------------------------------------
 
-// Busca por parte do nome ou do CPF (com ou sem pontuação)
 export async function buscarDonatarios(termo: string): Promise<IAdminDonatario[]> {
     const nome = termo.trim().toLowerCase();
     const cpf = somenteDigitos(termo);

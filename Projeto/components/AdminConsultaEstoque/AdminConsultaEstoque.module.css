@@ -61,7 +61,6 @@
     margin: 0 0 8px;
 }
 
-/* A tabela rola para o lado em telas estreitas, sem cortar colunas */
 .tabelaWrapper {
     overflow-x: auto;
     border-radius: 8px;
@@ -157,7 +156,6 @@
     color: white;
 }
 
-/* Modal lotes */
 .backdrop {
     position: fixed;
     inset: 0;
@@ -260,7 +258,6 @@
     border-top: 2px solid #e0e0e0;
 }
 
-/* Lote vencido que ainda tem saldo: precisa ser descartado */
 .loteDescartar td {
     background: #fdf2f2;
 }
@@ -278,9 +275,6 @@
     margin-top: 8px;
 }
 
-/* ==========================================================
-   DESCARTE DE LOTE VENCIDO
-   ========================================================== */
 
 .btnDescartar {
     display: inline-flex;
@@ -321,7 +315,6 @@
     white-space: nowrap;
 }
 
-/* Confirmação fica por cima do modal de lotes */
 .backdropConfirmar {
     z-index: 1000;
 }

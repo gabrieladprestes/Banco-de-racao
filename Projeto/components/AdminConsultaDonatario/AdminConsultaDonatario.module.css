@@ -1,7 +1,3 @@
-/* ==========================================================
-   FILTROS
-   ========================================================== */
-
 .filtros {
     background: white;
     border: 1px solid #e0e0e0;
@@ -64,7 +60,6 @@
 
 .btnLimpar:hover { background: #e6f4f4; }
 
-/* Novo donatário: fica à direita dos filtros */
 .btnNovo {
     margin-left: auto;
     display: inline-flex;
@@ -98,9 +93,6 @@
     margin-bottom: 16px;
 }
 
-/* ==========================================================
-   TABELA
-   ========================================================== */
 
 .tabelaWrapper {
     overflow-x: auto;
@@ -219,9 +211,6 @@
     white-space: nowrap;
 }
 
-/* ==========================================================
-   MODAL DE CADASTRO / EDIÇÃO
-   ========================================================== */
 
 .backdrop {
     position: fixed;
@@ -388,9 +377,6 @@
 
 .btnSalvar:hover { background: #d96b05; }
 
-/* ==========================================================
-   CONFIRMAÇÃO DE EXCLUIR
-   ========================================================== */
 
 .modalConfirmar {
     background: white;
@@ -447,9 +433,6 @@
 
 .btnConfirmarExcluir:hover { background: #8f1b13; }
 
-/* ==========================================================
-   PETS (tabela e modal)
-   ========================================================== */
 
 .petChips {
     display: flex;

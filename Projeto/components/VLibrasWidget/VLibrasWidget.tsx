@@ -1,14 +1,9 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/VLibrasWidget)
 
 import Script from 'next/script'
 import { useEffect } from 'react'
 
-// O VLibras (v7+) desenha o botão dentro de um Shadow DOM de 40x40px, então o
-// CSS global não alcança. Como o shadow root é "open", injetamos o estilo nele
-// para igualar ao ícone de daltonismo (50x50px, right 10px) com 16px de espaço
-// entre os dois (daltonismo fica em top: calc(50% + 8px)).
 const ESTILO_ID = 'vlibras-ajuste-tamanho'
 
 function ajustarBotaoVLibras(tentativas = 0) {
@@ -71,9 +66,6 @@ export const VLibrasWidget = () => {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 new (window as any).VLibras.Widget('https://vlibras.gov.br/app')
                 ajustarBotaoVLibras()
-                // Em SPAs o window.onload já disparou antes do script carregar.
-                // O VLibras depende desse evento para inicializar o widget,
-                // então precisamos dispará-lo manualmente.
                 if (typeof window.onload === 'function') {
                     window.onload(new Event('load'))
                 }

@@ -5,7 +5,6 @@ import { donatarioPorId } from "./donatarios.mock";
 import { produtoPorCodigo } from "./produtos.mock";
 import { loteFabricanteDe } from "./estoque.mock";
 
-// [código do produto, lote, quantidade]
 type ItemCurto = [string, string, number];
 
 function item([codigo, lote, quantidade]: ItemCurto): IAdminHistoricoItem {
@@ -26,7 +25,6 @@ function retirada(id: number, donatarioId: number, itens: ItemCurto[], dataRetir
     };
 }
 
-// Histórico: retiradas já entregues
 export const mockRetiradas: IAdminHistoricoRetirada[] = [
     retirada(1,  4,  [["RC001", "L001", 5]],                       dataRelativa(-180), "Ana Paula"),
     retirada(2,  5,  [["RG001", "L004", 3]],                       dataRelativa(-170), "João Carlos"),
@@ -40,7 +38,6 @@ export const mockRetiradas: IAdminHistoricoRetirada[] = [
     retirada(10, 13, [["RC001", "L002", 9]],                       dataRelativa(-60),  "João Carlos"),
     retirada(11, 12, [["RG001", "L004", 3], ["PG001", "P002", 2]], dataRelativa(-50),  "Ana Paula"),
     retirada(12, 7,  [["AP001", "M003", 1]],                       dataRelativa(-40),  "João Carlos"),
-    // Sempre no mês atual, para a tela de Atendimento ter retiradas do mês para mostrar
     retirada(13, 1,  [["RC001", "L001", 4]],                       dataNoMesAtual(2),  "Ana Paula"),
     retirada(14, 4,  [["RC001", "L001", 3]],                       dataNoMesAtual(5),  "João Carlos"),
 ];
@@ -64,16 +61,12 @@ function solicitacao(
     };
 }
 
-// Pedidos de retirada ainda não entregues
 export const mockSolicitacoesRetirada: IAdminSolicitacaoRetirada[] = [
-    // Aguardando análise (Gerenciar Agendas)
     solicitacao(15, 1,  [["RC001", 5], ["RG001", 2]], dataRelativa(-1), dataRelativa(3), "pendente"),
     solicitacao(16, 5,  [["RG001", 3]],               dataRelativa(-1), dataRelativa(4), "pendente"),
     solicitacao(17, 7,  [["RC001", 8]],               dataRelativa(-2), dataRelativa(5), "pendente"),
     solicitacao(18, 12, [["RC001", 4], ["RG001", 2]], dataRelativa(0),  dataRelativa(6), "pendente"),
     solicitacao(19, 2,  [["RC001", 15]],              dataRelativa(-6), dataRelativa(2), "recusado"),
-    // Aprovadas: aparecem no Calendário, no Atendimento e na Agenda do Dashboard.
-    // Algumas já passaram da data (atrasadas) e outras são dos próximos dias.
     solicitacao(20, 4,  [["RC001", 3]],               dataRelativa(-12), dataRelativa(-3), "aprovado"),
     solicitacao(21, 6,  [["RC001", 3], ["RG001", 2]], dataRelativa(-10), dataRelativa(-1), "aprovado"),
     solicitacao(22, 8,  [["RG001", 3]],               dataRelativa(-8),  dataRelativa(0),  "aprovado"),

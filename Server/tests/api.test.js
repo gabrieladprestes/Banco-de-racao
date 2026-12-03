@@ -1,4 +1,3 @@
-// Testes das rotas (supertest), sem banco: o acesso ao banco e os models são simulados (jest.mock)
 const os = require("os");
 const path = require("path");
 const request = require("supertest");

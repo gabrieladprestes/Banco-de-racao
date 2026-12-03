@@ -1,4 +1,3 @@
-
 .base {
     margin-left: 260px;
     min-height: 100vh;
@@ -7,7 +6,6 @@
     flex-direction: column;
 }
 
-/* Topo, conteúdo e rodapé (iguais em todas as páginas do admin) */
 .topbar {
     height: 70px;
     background: white;
@@ -85,7 +83,6 @@
     object-fit: contain;
 }
 
-/* Área de navegação — rola internamente */
 .sidebarNav {
     flex: 1;
     overflow-y: auto;
@@ -105,7 +102,6 @@
     border-radius: 4px;
 }
 
-/* Link direto (sem submenu) */
 .submenuLink {
     display: flex;
     align-items: center;
@@ -126,7 +122,6 @@
     color: white;
 }
 
-/* Botão principal */
 .menuBtn {
     width: 100%;
     padding: 12px 14px;
@@ -148,7 +143,6 @@
     background: #FA7F08;
 }
 
-/* Itens internos */
 .submenu {
     display: none;
     padding-left: 10px;
@@ -216,7 +210,6 @@
     background: rgba(255,255,255,0.2);
 }
 
-/* Página atual: link destacado e grupo do menu marcado */
 .linkAtivo,
 .submenu a.linkAtivo,
 .submenuOpen a.linkAtivo {
@@ -230,7 +223,6 @@
     font-weight: 600;
 }
 
-/* Botão hamburguer */
 .hamburger {
     display: none;
     background: #348888;
@@ -243,12 +235,10 @@
     line-height: 0;
 }
 
-/* Overlay mobile */
 .overlay {
     display: none;
 }
 
-/* Mobile */
 @media (max-width: 768px) {
     .sidebar {
         transform: translateX(-260px);
@@ -275,8 +265,6 @@
         min-width: 0;
     }
 
-    /* No celular, tabelas largas rolam para o lado dentro do próprio espaço,
-       em vez de alargar a página inteira (vale para todas as telas do Admin) */
     .content table {
         display: block;
         max-width: 100%;
@@ -297,7 +285,6 @@
     }
 }
 
-/* Faixa de erro ao carregar dados do servidor */
 .avisoErro {
     display: flex;
     align-items: center;

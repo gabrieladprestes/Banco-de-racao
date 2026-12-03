@@ -4,7 +4,7 @@ export interface IAdminAgendaItem {
     codigoProduto: string;
     item: string;
     quantidade: number;
-    unidade: string;          // kg ou un, do cadastro do produto
+    unidade: string;
 }
 
 export interface IAdminAgenda {
@@ -18,6 +18,5 @@ export interface IAdminAgenda {
     dataAgendada: string;
     status: 'pendente' | 'aprovado' | 'recusado';
     observacao?: string;
-    // Cota do donatário no mês da data agendada (sem contar este pedido)
     cotas: IAdminCotaProduto[];
 }

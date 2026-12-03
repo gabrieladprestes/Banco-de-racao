@@ -1,8 +1,6 @@
-// Testes unitários das validações (utils/validacao.js)
 const v = require("../utils/validacao");
 const { ErroRequisicao } = require("../utils/erros");
 
-// Confere que a função lança um erro 400 com a mensagem esperada
 function esperaErro400(fn, mensagem) {
     try {
         fn();

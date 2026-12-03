@@ -21,7 +21,6 @@ export const AdminAgendamentosRetirada = () => {
         buscarDoacoesConfirmadas().then(setDoacoes);
     }, []);
 
-    // Mês exibido no calendário (começa no mês atual; as setas avançam e voltam)
     const [deslocamentoMes, setDeslocamentoMes] = useState(0);
     const hoje = getTodayDate();
     const base = new Date();
@@ -33,7 +32,6 @@ export const AdminAgendamentosRetirada = () => {
     const primeiroDia = new Date(ano, mes, 1).getDay();
     const totalDias = new Date(ano, mes + 1, 0).getDate();
 
-    // Datas são texto "AAAA-MM-DD": comparamos pelo texto para não sofrer com fuso horário
     const mesExibido = `${ano}-${String(mes + 1).padStart(2, "0")}`;
     const dataDoDia = (dia: number) => `${mesExibido}-${String(dia).padStart(2, "0")}`;
 
@@ -60,7 +58,6 @@ export const AdminAgendamentosRetirada = () => {
 
     function getClasseDia(dia: number | null) {
         if (dia === null) return styles.calDiaVazio;
-        // O dia de hoje ganha um contorno, além da cor normal
         const marcaHoje = dataDoDia(dia) === hoje ? ` ${styles.calHoje}` : "";
         if (dia === diaSelecionado) return styles.calDiaSelecionado + marcaHoje;
         if (diasComAgendamento.includes(dia)) return styles.calDiaComAgendamento + marcaHoje;

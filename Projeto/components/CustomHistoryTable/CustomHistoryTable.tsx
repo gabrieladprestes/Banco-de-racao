@@ -8,11 +8,10 @@ interface CustomHistoryTableProps {
     tableTitle: string;
     columnsTitle: IHistoryTableTitle[];
     columnsData: IHistoryTableData[];
-    reciboLink: string;      // página do recibo (ex.: "../ReciboDoacao"); recebe ?id=<agendamento>
-    mensagemVazia: string;   // texto mostrado quando não há linhas (carregando, erro, sem resultados...)
+    reciboLink: string;
+    mensagemVazia: string;
 }
 
-// "2026-11-15T00:00:00.000Z" -> "15/11/2026"; vazio quando não há data
 const exibirData = (data: string | null) => (data ? formatarData(dataDoBanco(data)) : "");
 
 export const CustomHistoryTable = (props: CustomHistoryTableProps) => {
@@ -47,7 +46,6 @@ export const CustomHistoryTable = (props: CustomHistoryTableProps) => {
                                 </tr>
                             ) : (
                                 props.columnsData.map((data, index) => (
-                                    // Um agendamento pode ter mais de um lote, então a chave junta os dois
                                     <tr key={`${data.Id_agendamento}-${data.Id_lote_produto ?? index}`} >
                                         <td>{data.Categoria ?? ""}</td>
                                         <td>{exibirData(data.Data_agendada)}</td>

@@ -45,7 +45,6 @@ function montarIndicadores(r: IAdminResumoDashboard): IIndicador[] {
         },
         {
             icone: Hourglass, label: "Validade",
-            // Abre a Consulta de Estoque já filtrada no que precisa de atenção
             href: r.lotesVencidosComSaldo > 0 ? "/Admin/ConsultaEstoque?situacao=vencido"
                 : r.lotesVencendo > 0 ? "/Admin/ConsultaEstoque?situacao=vencendo"
                 : "/Admin/ConsultaEstoque",

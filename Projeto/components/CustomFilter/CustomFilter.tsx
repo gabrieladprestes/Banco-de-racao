@@ -7,14 +7,13 @@ import { IHistoryFilter } from "@/interfaces/historyFilter.interface";
 import { contarFiltrosAtivos, filtroVazio } from "@/utils/historicoUtils";
 
 interface CustomFilterProps {
-    categorias: string[];                          // opções do "Tipo produto"
-    filtroAtual: IHistoryFilter;                   // filtro aplicado na tabela
-    onAplicar: (filtro: IHistoryFilter) => void;   // chamado ao clicar em Aplicar ou Limpar
+    categorias: string[];
+    filtroAtual: IHistoryFilter;
+    onAplicar: (filtro: IHistoryFilter) => void;
 }
 
 export const CustomFilter = (props: CustomFilterProps) => {
     const [filtro, setFiltro] = useState(false);
-    // O que está sendo digitado no modal; só vai para a tabela ao clicar em "Aplicar"
     const [rascunho, setRascunho] = useState<IHistoryFilter>(props.filtroAtual);
     const today = getTodayDate();
     const ativos = contarFiltrosAtivos(props.filtroAtual);

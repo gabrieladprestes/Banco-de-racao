@@ -1,4 +1,3 @@
-// Uma linha da tabela de itens do recibo
 export interface IReciboItem {
     codigoItem: string;
     quantidade: string;
@@ -6,7 +5,6 @@ export interface IReciboItem {
     lote: string;
 }
 
-// Formato que o servidor devolve em GET /recibo/:id?tipo=Doacao|Retirada
 export interface IReciboServidor {
     Id_agendamento: number;
     Tipo: string;

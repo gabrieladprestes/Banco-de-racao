@@ -1,6 +1,5 @@
 'use client'
 
-// Copiado do módulo da Home (bem-estar-animal-vercel-main/componentes/CustomFiltroDaltonismo)
 
 import { useState, useEffect } from "react"
 
@@ -9,10 +8,8 @@ export const CustomFiltroDaltonismo = () => {
     const [aberto, setAberto] = useState(false)
 
     useEffect(() => {
-        // Remove todas as classes de filtro
         document.body.classList.remove('filtro-protanopia', 'filtro-deuteranopia', 'filtro-tritanopia')
 
-        // Aplica o filtro selecionado ao body
         if (filtro !== "padrao") {
             document.body.classList.add(`filtro-${filtro}`)
         }
@@ -24,10 +21,8 @@ export const CustomFiltroDaltonismo = () => {
 
     return (
         <>
-            {/* SVG Filters - invisível, apenas para referência */}
             <svg className="daltonismo-svg-filters" aria-hidden="true">
                 <defs>
-                    {/* Protanopia (deficiência de vermelho) */}
                     <filter id="protanopia-filter">
                         <feColorMatrix type="matrix" values="
                             0.567, 0.433, 0,     0, 0
@@ -36,7 +31,6 @@ export const CustomFiltroDaltonismo = () => {
                             0,     0,     0,     1, 0" />
                     </filter>
 
-                    {/* Deuteranopia (deficiência de verde) */}
                     <filter id="deuteranopia-filter">
                         <feColorMatrix type="matrix" values="
                             0.625, 0.375, 0,   0, 0
@@ -45,7 +39,6 @@ export const CustomFiltroDaltonismo = () => {
                             0,     0,     0,   1, 0" />
                     </filter>
 
-                    {/* Tritanopia (deficiência de azul) */}
                     <filter id="tritanopia-filter">
                         <feColorMatrix type="matrix" values="
                             0.95, 0.05,  0,     0, 0

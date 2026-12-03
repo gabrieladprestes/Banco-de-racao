@@ -20,7 +20,6 @@ export default function AgendarDoacao() {
         dataDoacao: ""
     }
 
-    // Cada opção corresponde a um produto do estoque (o Server faz a ligação: RC001, RG001, PC001)
     const tipoProdutoOptions: IAgendarSelectInput[] = [
         { id: 1, value: "racao_cachorro", text: "Ração para cachorro"},
         { id: 2, value: "racao_gato", text: "Ração para gato"},
@@ -52,7 +51,6 @@ export default function AgendarDoacao() {
                             const data = await response.json().catch(() => null);
 
                             if (!response.ok) {
-                                // Mostra o motivo que o servidor mandou (ex.: "Informe a quantidade em kg...")
                                 alert(data?.erro ?? "Erro ao realizar o agendamento.");
                                 return;
                             }
@@ -70,7 +68,6 @@ export default function AgendarDoacao() {
                         <CustomAgendarForm>
                             <CustomAgendarSelectInput forId="tipo" label="Tipo de produto" name="tipoProduto" options={tipoProdutoOptions} />
 
-                            {/* Ração é doada em quilos; petisco, em gramas (é assim que fica gravado no banco) */}
                             <CustomAgendarNumberInput
                                 forId="quantidade"
                                 label={values.tipoProduto === "petisco" ? "Quantidade (gramas)" : "Quantidade (kg)"}

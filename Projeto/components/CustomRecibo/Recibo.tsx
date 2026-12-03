@@ -1,7 +1,6 @@
 import styles from "./Recibo.module.css";
 import { IReciboItem } from "@/interfaces/recibo.interface";
 
-// Campos que o banco ainda não guarda podem ficar vazios ("")
 type ReciboProps = {
   tipodoacao: string;
   numero: string;

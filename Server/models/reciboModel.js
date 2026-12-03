@@ -1,10 +1,5 @@
-// Model do recibo (site): pessoa + itens de um agendamento
 const { sql } = require("../config/database");
 
-// Uma linha por item (lote) do agendamento.
-// CPF/CNPJ por subconsulta (TOP 1): se o usuário tiver mais de um documento
-// cadastrado, um JOIN repetiria cada item do recibo uma vez por documento.
-// LEFT JOIN no Usuario: doação no balcão de quem não tem cadastro fica sem usuário
 async function buscarItens(request, id, tipo) {
     const resultado = await request()
         .input("id", sql.Int, id)
@@ -27,8 +22,6 @@ async function buscarItens(request, id, tipo) {
     return resultado.recordset;
 }
 
-// Doação no balcão sem cadastro (feita no Admin): nome e documento ficam no próprio agendamento.
-// Essas colunas vêm do Alteracoes_admin.sql; num banco sem elas, o recibo sai com os campos em branco.
 async function buscarDoadorSemCadastro(request, idAgendamento) {
     try {
         const r = await request()

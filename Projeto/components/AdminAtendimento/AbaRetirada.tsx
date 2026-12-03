@@ -15,11 +15,6 @@ import { formatarData, getTodayDate } from "../../utils/dateUtils";
 import { somenteDigitos } from "../../utils/textoUtils";
 import { AdminModalEntrega } from "../AdminModalEntrega/AdminModalEntrega";
 
-// Aba Retirada do Atendimento: o donatário chega no balcão para retirar o que foi agendado.
-// Retirada só acontece com agendamento aprovado (controle de cota e de estoque).
-//
-// Uma busca só (nome, CPF ou código do agendamento) filtra a tabela de retiradas.
-// Se a busca chegar a um donatário só, o card dele aparece acima da tabela.
 
 const mesAtual = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
@@ -34,7 +29,6 @@ interface IFiltro {
     data: string;
 }
 
-// A retirada bate com o termo pelo nome, pelo CPF (só os dígitos) ou pelo código do agendamento
 function bateComTermo(s: IAdminSaidaDoacao, termo: string) {
     const texto = termo.trim().toLowerCase();
     if (!texto) return true;
@@ -54,7 +48,6 @@ export function AbaRetirada() {
     const [carregando, setCarregando] = useState(true);
     const [estoque, setEstoque] = useState<IAdminEstoque[]>([]);
 
-    // Donatários encontrados pela busca (quando é mais de um, o funcionário escolhe)
     const [encontrados, setEncontrados] = useState<IAdminDonatario[]>([]);
     const [selecionado, setSelecionado] = useState<IAdminDonatario | null>(null);
     const [retiradasMes, setRetiradasMes] = useState<IAdminHistoricoRetirada[]>([]);
@@ -65,7 +58,6 @@ export function AbaRetirada() {
 
     function carregarSaidas() {
         return buscarSaidasPendentes().then(lista => {
-            // Do mais antigo para o mais novo: os atrasados ficam em cima
             setSaidas([...lista].sort((a, b) => a.dataAgendada.localeCompare(b.dataAgendada)));
             setCarregando(false);
         });
@@ -93,7 +85,6 @@ export function AbaRetirada() {
         setEncontrados([]);
         if (!novo.termo) return;
 
-        // Donatários pelo nome/CPF e os donos das retiradas cujo código bate com a busca
         const porCadastro = await buscarDonatarios(novo.termo);
         const cpfsPorCodigo = saidas
             .filter(s => s.codigoAgendamento.toLowerCase().includes(novo.termo.toLowerCase()))
@@ -122,14 +113,12 @@ export function AbaRetirada() {
         if (selecionado) selecionar(selecionado);
     }
 
-    // Tabela: com um donatário escolhido, só as retiradas dele; senão, o que bate com a busca
     const lista = saidas.filter(s =>
         (selecionado ? mesmoCpf(s.cpf, selecionado.cpf) : bateComTermo(s, filtro.termo)) &&
         (!filtro.data || s.dataAgendada === filtro.data)
     );
     const temFiltro = filtro.termo !== "" || filtro.data !== "" || termo !== "" || data !== "";
     const cotas = selecionado ? calcularCotas(selecionado.pets, retiradasMes, aprovadosMes, estoque) : [];
-    // Soma só o que é em kg (a cota é em kg); itens em unidades não entram no total
     const totalRetirado = retiradasMes.flatMap(r => r.itens).filter(i => i.unidade === "kg").reduce((acc, i) => acc + i.quantidade, 0);
     const hoje = getTodayDate();
 

@@ -1,12 +1,9 @@
-// Controller da leitura geral do Admin: GET /admin/dados
-// (produtos, lotes, agendamentos com itens e movimentações, descartes)
 const { semTransacao } = require("../config/database");
 const dadosAdminModel = require("../models/dadosAdminModel");
 const { responderErro } = require("../utils/erros");
 const { numero, hoje } = require("../utils/validacao");
 const { codigoAgendamento } = require("../utils/regras");
 
-// Monta a resposta a partir das linhas do banco (separado para poder testar sem banco)
 function montarDados({ produtos, lotes, agendamentos, itens, movimentos }) {
     const itensPor = new Map();
     itens.forEach(i => {
@@ -15,7 +12,6 @@ function montarDados({ produtos, lotes, agendamentos, itens, movimentos }) {
         itensPor.get(id).push({ Id_produto: numero(i.Id_produto), Quantidade: numero(i.Quantidade) });
     });
 
-    // Movimentações agrupadas (uma por recebimento/entrega/descarte, com os lotes)
     const movPor = new Map();
     movimentos.forEach(m => {
         const id = numero(m.Id_movimentacao);

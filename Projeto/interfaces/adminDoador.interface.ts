@@ -1,4 +1,3 @@
-// Doação resumida mostrada na ficha do doador
 export interface IAdminDoadorDoacao {
     id: number;
     tipo: string;
@@ -11,7 +10,7 @@ export type TipoPessoa = "PF" | "PJ";
 export interface IAdminDoador {
     id: number;
     nome: string;
-    tipoPessoa: TipoPessoa;     // PF = CPF, PJ = CNPJ
+    tipoPessoa: TipoPessoa;
     cpfCnpj: string;
     telefone: string;
     endereco: string;
@@ -21,10 +20,9 @@ export interface IAdminDoador {
     historicoDoacoes: IAdminDoadorDoacao[];
 }
 
-// Formulário do cadastro (Consulta de Doadores)
 export interface IAdminDoadorForm {
     tipoPessoa: TipoPessoa;
-    documento: string;          // CPF ou CNPJ, conforme o tipo
+    documento: string;
     nome: string;
     telefone: string;
     email: string;

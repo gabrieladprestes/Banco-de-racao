@@ -1,4 +1,3 @@
-// Rotas usadas pelas páginas públicas do site (Projeto/app/(site))
 const express = require("express");
 const { upload } = require("../middlewares/upload");
 const historicoController = require("../controllers/historicoController");

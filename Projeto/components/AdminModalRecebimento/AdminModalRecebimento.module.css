@@ -1,4 +1,3 @@
-/* Modal */
 .backdrop {
     position: fixed;
     inset: 0;
@@ -141,7 +140,6 @@
 
 .btnRecusar:hover { background: #c73203; }
 
-/* Seção de itens editável */
 .itensLabel {
     font-size: 0.82rem;
     color: #348888;
@@ -212,7 +210,6 @@
     background: #f0f9f9;
 }
 
-/* Grade de itens do recebimento: produto | lote | validade | quantidade | remover */
 .itensCabecalho,
 .itemGrade {
     display: grid;
@@ -266,12 +263,10 @@
 @media (max-width: 640px) {
     .itensCabecalho { display: none; }
     .itemGrade { grid-template-columns: 1fr 1fr; }
-    /* produto na linha inteira; depois lote | validade; depois quantidade | remover */
     .itemGrade > :first-child { grid-column: 1 / -1; }
     .itemGrade > :last-child { justify-self: start; }
 }
 
-/* Doação sem agendamento */
 .avisoSemAgendamento {
     background: #e6f4f4;
     color: #2a6f6f;

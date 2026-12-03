@@ -1,12 +1,9 @@
-
 import styles from "./CustomFormDoacao.module.css"
 
-// Props do componente: recebe a função de submit vinda do componente pai
 interface CustomFormDoacaoProps {
     onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }
 
-// Formulário para registrar uma nova doação
 export const CustomFormDoacao = (props: CustomFormDoacaoProps) => {
     return (
         <>

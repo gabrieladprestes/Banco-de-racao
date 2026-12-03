@@ -1,4 +1,3 @@
-// Funções de apoio usadas por mais de um controller do Admin
 const produtoModel = require("../models/produtoModel");
 const agendamentoModel = require("../models/agendamentoModel");
 const { invalido, naoEncontrado, conflito } = require("../utils/erros");

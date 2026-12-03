@@ -1,4 +1,3 @@
-// Controller do histórico do site: GET /retirada e GET /doacao
 const { semTransacao } = require("../config/database");
 const historicoModel = require("../models/historicoModel");
 

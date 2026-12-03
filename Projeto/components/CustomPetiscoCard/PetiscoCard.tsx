@@ -1,4 +1,3 @@
-
 import styles from "./PetiscoCard.module.css";
 
 type PetiscoCardProps = {
@@ -15,7 +14,6 @@ export default function PetiscoCard({
   quant,
   disponivelRetirada = "5 kg",
   agendamentoDisponivel = true,
-  // ?tipo=petisco: a tela de agendamento já abre com "Petisco" selecionado
   link = "../AgendarRetirada?tipo=petisco",
   textoBotao = "Agendar retirada de petiscos",
 }: PetiscoCardProps) {

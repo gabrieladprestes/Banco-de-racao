@@ -1,4 +1,3 @@
-// Controller de produtos (Admin)
 const { emTransacao, semTransacao } = require("../config/database");
 const produtoModel = require("../models/produtoModel");
 const { invalido, naoEncontrado, conflito, responderErro } = require("../utils/erros");
@@ -27,7 +26,6 @@ async function criar(req, resp) {
     }
 }
 
-// O código não muda
 async function atualizar(req, resp) {
     try {
         const id = idDaUrl(req);
@@ -47,7 +45,6 @@ async function atualizar(req, resp) {
     }
 }
 
-// Ativa/desativa (não existe exclusão de produto)
 async function alterarSituacao(req, resp) {
     try {
         const id = idDaUrl(req);

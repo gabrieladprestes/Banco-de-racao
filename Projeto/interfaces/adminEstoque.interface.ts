@@ -1,10 +1,10 @@
 export interface IAdminEstoqueLote {
-    lote: string;             // lote interno, gerado pelo sistema
-    loteFabricante?: string;  // lote impresso na embalagem (opcional)
+    lote: string;
+    loteFabricante?: string;
     saldoEstoque: number;
     saldoReservado: number;
     validade: string;
-    descartadoEm?: string;    // data do descarte (lote vencido que teve o saldo zerado)
+    descartadoEm?: string;
 }
 
 export interface IAdminEstoque {
@@ -12,6 +12,6 @@ export interface IAdminEstoque {
     codigo: string;
     nome: string;
     tipo: string;
-    unidade: string;          // "kg" ou "un", vem do cadastro de produtos
+    unidade: string;
     lotes: IAdminEstoqueLote[];
 }

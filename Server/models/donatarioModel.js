@@ -1,4 +1,3 @@
-// Model de donatários: pessoa física com CadÚnico preenchido. Os animais ficam ligados pelo CPF.
 const { sql } = require("../config/database");
 const { numero } = require("../utils/validacao");
 const animalModel = require("./animalModel");
@@ -8,7 +7,6 @@ const animalDoBanco = a => ({
     Sexo: a.Sexo, Castrado: a.Castrado, Vacinado: a.Vacinado, Microchip: a.Microchip, SinPatinhas: a.SinPatinhas,
 });
 
-// Lista (ou só um, se idUsuario vier), já com os animais de cada um
 async function listar(request, idUsuario = null) {
     const pessoas = await request()
         .input("id", sql.Int, idUsuario)

@@ -143,7 +143,6 @@ VALUES
 ('LT: 015/26 11:20', 5, '2026-05-12', 4),
 ('l.52-0326A', 10, '2026-08-04', 2);
 
--- Cada linha é um lote que entrou ou saiu numa movimentação (gravada pelo Admin na entrega/recebimento)
 CREATE TABLE Lote_movimentacao(
 	Id_movimentacao INT NOT NULL,
     Id_lote_produto INT NOT NULL,

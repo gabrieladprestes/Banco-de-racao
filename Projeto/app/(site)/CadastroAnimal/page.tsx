@@ -17,7 +17,6 @@ export default function CadastroAnimal() {
   const [arquivoFoto, setArquivoFoto] = useState<File | null>(null);
   const [previewFoto, setPreviewFoto] = useState<string | null>(null);
 
-  // Os "value" seguem o formato gravado no banco (tabela Animal)
   const idadeSelect: IPetSelectInput[] = [
     { id: 1, value: "Filhote", text: "Filhote"},
     { id: 2, value: "Adulto", text: "Adulto"},
@@ -41,16 +40,6 @@ export default function CadastroAnimal() {
     microchipado_texto: ""
   };
 
-  // const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>, setFieldValue: (field: string, value: any) => void) => {
-  //   const file = e.currentTarget.files?.[0];
-  //   if (file) {
-  //     const photoUrl = URL.createObjectURL(file);
-  //     setPreviewFoto(photoUrl);
-
-  //     setFieldValue("fotoPet", file)
-  //   }
-  // }
-
   return (
     <>
       <section style={styles} className={styles.container}>
@@ -70,14 +59,12 @@ export default function CadastroAnimal() {
               formData.append("especie", values.especie);
               formData.append("sexo", values.sexo);
               formData.append("castrado", values.castrado);
-              // Só envia o número do microchip quando a opção "Sim" está marcada
               formData.append("microchip", values.microchipado === "sim" ? values.microchipado_texto.trim() : "");
 
               if (arquivoFoto) {
                 formData.append("foto", arquivoFoto);
               }
 
-              // Sem Content-Type: o navegador monta o multipart/form-data sozinho
               const response = await fetch(`${url}/cadastrarPet`, {
                 method: "POST",
                 headers: cabecalhosApi(),

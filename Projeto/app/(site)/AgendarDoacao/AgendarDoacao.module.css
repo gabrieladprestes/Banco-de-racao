@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
-/* -------- LAYOUT -------- */
 .container_form {
     display: flex;
     gap: 25px;
@@ -11,7 +10,6 @@
     margin-bottom: 48px;
 }
 
-/* -------- FORMULÁRIO -------- */
 .form_box {
     background: white;
     padding: 25px;
@@ -52,7 +50,6 @@
     background: #e05a2d;
 }
 
-/* -------- CALENDÁRIO -------- */
 .calendar_box {
     background: white;
     padding: 20px;

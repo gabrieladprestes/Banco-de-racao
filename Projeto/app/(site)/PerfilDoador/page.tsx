@@ -3,8 +3,6 @@ import perfil from "@/assets/profile_image.png"
 import icone from "@/assets/icone.png"
 
 export default function PerfilDoador() {
-    // Página sem componetizar, pois não pertence a este grupo, estamos usando ela apenas
-    // para mostrar a lógica que o site vai seguir
     return (
         <>
             <div className={styles.container_profile}>

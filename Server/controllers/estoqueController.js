@@ -1,4 +1,3 @@
-// Controller do estoque (Admin): descarte de lote vencido (saldo vai a zero e fica no histórico)
 const { emTransacao } = require("../config/database");
 const loteModel = require("../models/loteModel");
 const movimentacaoModel = require("../models/movimentacaoModel");
